@@ -931,6 +931,50 @@
             border-color: var(--primary);
         }
 
+
+        /* 연·월·일 직접 선택 드롭다운 그룹 */
+        .ymd-picker-row {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1fr;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .ymd-select {
+            width: 100%;
+            height: 44px;
+            padding: 0 22px 0 9px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 11px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: #ffffff;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 7px center;
+            background-size: 11px;
+        }
+
+        .ymd-select:focus {
+            border-color: var(--primary);
+        }
+
+        body.dark-mode .ymd-select {
+            background-color: #0f172a;
+            border-color: #334155;
+            color: #f1f5f9;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+
+        body.dark-mode .ymd-select:focus {
+            border-color: #4ade80;
+            background-color: #0b1120;
+        }
+
         .aligned-two-col {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -1967,15 +2011,22 @@
                     </div>
                 </div>
 
-                <div class="aligned-two-col">
-                    <div class="form-group">
-                        <label class="form-label" for="plant-adopted">입양일 (함께한 날)</label>
-                        <input type="date" class="form-input" id="plant-adopted">
+                <div class="form-group">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <label class="form-label" for="plant-adopted-y">입양일 (함께한 날 · 연/월/일 직접 선택)</label>
+                        <button type="button" class="tool-chip-btn" data-set-today="plant-adopted" style="padding:2px 8px; font-size:11px;">오늘 날짜</button>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="plant-last-watered">마지막 물 준 날</label>
-                        <input type="date" class="form-input" id="plant-last-watered">
+                    <input type="hidden" id="plant-adopted">
+                    <div class="ymd-picker-row" id="ymd-wrap-plant-adopted"></div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <label class="form-label" for="plant-last-watered-y">마지막 물 준 날 (연/월/일 직접 선택)</label>
+                        <button type="button" class="tool-chip-btn" data-set-today="plant-last-watered" style="padding:2px 8px; font-size:11px;">오늘 날짜</button>
                     </div>
+                    <input type="hidden" id="plant-last-watered">
+                    <div class="ymd-picker-row" id="ymd-wrap-plant-last-watered"></div>
                 </div>
 
                 <div class="form-group">
@@ -2066,8 +2117,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="log-date">기록 날짜 *</label>
-                    <input type="date" class="form-input" id="log-date" required>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <label class="form-label" for="log-date-y">기록 날짜 * (연/월/일 직접 선택)</label>
+                        <button type="button" class="tool-chip-btn green" data-set-today="log-date" style="padding:2px 8px; font-size:11px;">오늘 날짜</button>
+                    </div>
+                    <input type="hidden" id="log-date">
+                    <div class="ymd-picker-row" id="ymd-wrap-log-date"></div>
                 </div>
 
                 <div class="form-group">
@@ -2273,6 +2328,33 @@
                 const m = String(d.getMonth() + 1).padStart(2, '0');
                 const day = String(d.getDate()).padStart(2, '0');
                 return `${y}-${m}-${day}`;
+            }
+
+            function formatElapsedYMD(fromStr, toStr) {
+                const start = parseDateLocal(fromStr);
+                const end = parseDateLocal(toStr || getTodayStr());
+                if (!start || !end) return '';
+                if (end.getTime() <= start.getTime()) return '0일';
+
+                let years = end.getFullYear() - start.getFullYear();
+                let months = end.getMonth() - start.getMonth();
+                let days = end.getDate() - start.getDate();
+
+                if (days < 0) {
+                    months -= 1;
+                    const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+                    days += prevMonthLastDay;
+                }
+                if (months < 0) {
+                    years -= 1;
+                    months += 12;
+                }
+
+                const parts = [];
+                if (years > 0) parts.push(`${years}년`);
+                if (months > 0) parts.push(`${months}개월`);
+                if (days > 0 || parts.length === 0) parts.push(`${days}일`);
+                return parts.join(' ');
             }
 
             function diffDays(fromStr, toStr) {
@@ -2874,6 +2956,10 @@
                 });
 
                 const adoptedDays = plant.adoptedDate ? Math.max(0, diffDays(plant.adoptedDate, today)) : null;
+                const adoptedElapsedStr = plant.adoptedDate ? formatElapsedYMD(plant.adoptedDate, today) : '';
+                const repotElapsedStr = lastRepotDate ? formatElapsedYMD(lastRepotDate, today) : '';
+                const topdressElapsedStr = lastTopdressDate ? formatElapsedYMD(lastTopdressDate, today) : '';
+                const fertElapsedStr = lastFertDate ? formatElapsedYMD(lastFertDate, today) : '';
 
                 return {
                     currentLeaves,
@@ -2890,12 +2976,16 @@
                     logDurations,
                     lastRepotDate,
                     daysSinceRepot,
+                    repotElapsedStr,
                     lastTopdressDate,
                     daysSinceTopdress,
+                    topdressElapsedStr,
                     lastFertDate,
                     daysSinceFertilizer,
+                    fertElapsedStr,
                     hasRecentCare,
-                    adoptedDays
+                    adoptedDays,
+                    adoptedElapsedStr
                 };
             }
 
@@ -3101,11 +3191,11 @@
                         ? `<span class="meta-pill parent-link">🌱 모체: 원종</span>`
                         : `<span class="meta-pill parent-link">🌿 부모: ${escapeHtml(lineage.parentLabel)}</span>`;
                     const locBadge = plant.location ? `<span class="meta-pill loc">📍 ${escapeHtml(plant.location)}</span>` : `<span class="meta-pill">📍 미지정</span>`;
-                    const adoptBadge = plant.adoptedDate ? `<span class="meta-pill adopt">🏡 ${formatDotDate(plant.adoptedDate)} (D+${stats.adoptedDays})</span>` : '';
+                    const adoptBadge = plant.adoptedDate ? `<span class="meta-pill adopt">🏡 ${formatDotDate(plant.adoptedDate)} (${stats.adoptedDays === 0 ? '오늘 입양' : stats.adoptedElapsedStr + ' 경과'})</span>` : '';
                     const archiveTag = plant.isArchived ? `<span class="meta-pill archive-tag">📦 보관함</span>` : '';
-                    const repotBadge = stats.daysSinceRepot !== null ? `<span class="meta-pill repot">🪴 ${stats.daysSinceRepot === 0 ? '오늘 분갈이' : `분갈이 후 ${stats.daysSinceRepot}일`}</span>` : '';
-                    const topdressBadge = stats.daysSinceTopdress !== null ? `<span class="meta-pill topdress">⛰️ ${stats.daysSinceTopdress === 0 ? '오늘 복토' : `복토 후 ${stats.daysSinceTopdress}일`}</span>` : '';
-                    const fertBadge = stats.daysSinceFertilizer !== null ? `<span class="meta-pill fert">🧪 ${stats.daysSinceFertilizer === 0 ? '오늘 비료' : `비료 후 ${stats.daysSinceFertilizer}일`}</span>` : '';
+                    const repotBadge = stats.daysSinceRepot !== null ? `<span class="meta-pill repot">🪴 ${stats.daysSinceRepot === 0 ? '오늘 분갈이' : `분갈이 후 ${stats.repotElapsedStr}`}</span>` : '';
+                    const topdressBadge = stats.daysSinceTopdress !== null ? `<span class="meta-pill topdress">⛰️ ${stats.daysSinceTopdress === 0 ? '오늘 복토' : `복토 후 ${stats.topdressElapsedStr}`}</span>` : '';
+                    const fertBadge = stats.daysSinceFertilizer !== null ? `<span class="meta-pill fert">🧪 ${stats.daysSinceFertilizer === 0 ? '오늘 비료' : `비료 후 ${stats.fertElapsedStr}`}</span>` : '';
                     const soilBadge = plant.soilMix ? `<span class="meta-pill soil">🧱 ${escapeHtml(plant.soilMix)}</span>` : '';
 
                     const newLeafStr = stats.avgNewLeafDays !== null ? `평균 ${stats.avgNewLeafDays}일` : '기록 대기';
@@ -3263,8 +3353,8 @@
                     document.getElementById('plant-species').value = p.species;
                     document.getElementById('plant-leaves').value = stats.currentLeaves;
                     document.getElementById('plant-interval').value = p.defaultInterval;
-                    document.getElementById('plant-adopted').value = p.adoptedDate || '';
-                    document.getElementById('plant-last-watered').value = stats.lastWaterDate || getTodayStr();
+                    setDatePickerValue('plant-adopted', p.adoptedDate || '');
+                    setDatePickerValue('plant-last-watered', stats.lastWaterDate || getTodayStr());
                     document.getElementById('plant-soil-mix').value = p.soilMix || '';
                     document.getElementById('plant-special-note').value = p.specialNote || '';
                     document.getElementById('plant-is-archived').checked = Boolean(p.isArchived);
@@ -3281,8 +3371,8 @@
                     document.getElementById('plant-edit-id').value = '';
                     document.getElementById('plant-leaves').value = 5;
                     document.getElementById('plant-interval').value = 7;
-                    document.getElementById('plant-adopted').value = getTodayStr();
-                    document.getElementById('plant-last-watered').value = getTodayStr();
+                    setDatePickerValue('plant-adopted', getTodayStr());
+                    setDatePickerValue('plant-last-watered', getTodayStr());
                     document.getElementById('plant-soil-mix').value = '';
                     document.getElementById('plant-special-note').value = '';
                     document.getElementById('plant-is-archived').checked = false;
@@ -3302,7 +3392,7 @@
                 document.getElementById('form-log').reset();
                 document.getElementById('log-plant-id').value = p.id;
                 document.getElementById('modal-log-title').textContent = `🌿 ${p.name} - 상태 기록`;
-                document.getElementById('log-date').value = getTodayStr();
+                setDatePickerValue('log-date', getTodayStr());
 
                 draftLogPhoto = '';
                 document.getElementById('log-photo-preview-wrap').classList.add('hidden');
@@ -3492,9 +3582,9 @@
                     });
                 }
 
-                const repotStatText = stats.daysSinceRepot !== null ? (stats.daysSinceRepot === 0 ? `오늘 (${formatDotDate(stats.lastRepotDate)})` : `후 ${stats.daysSinceRepot}일째 (${formatDotDate(stats.lastRepotDate)})`) : '기록 없음';
-                const topdressStatText = stats.daysSinceTopdress !== null ? (stats.daysSinceTopdress === 0 ? `오늘 (${formatDotDate(stats.lastTopdressDate)})` : `후 ${stats.daysSinceTopdress}일째 (${formatDotDate(stats.lastTopdressDate)})`) : '기록 없음';
-                const fertStatText = stats.daysSinceFertilizer !== null ? (stats.daysSinceFertilizer === 0 ? `오늘 (${formatDotDate(stats.lastFertDate)})` : `후 ${stats.daysSinceFertilizer}일째 (${formatDotDate(stats.lastFertDate)})`) : '기록 없음';
+                const repotStatText = stats.daysSinceRepot !== null ? (stats.daysSinceRepot === 0 ? `오늘 (${formatDotDate(stats.lastRepotDate)})` : `${stats.repotElapsedStr} 지남 (${formatDotDate(stats.lastRepotDate)})`) : '기록 없음';
+                const topdressStatText = stats.daysSinceTopdress !== null ? (stats.daysSinceTopdress === 0 ? `오늘 (${formatDotDate(stats.lastTopdressDate)})` : `${stats.topdressElapsedStr} 지남 (${formatDotDate(stats.lastTopdressDate)})`) : '기록 없음';
+                const fertStatText = stats.daysSinceFertilizer !== null ? (stats.daysSinceFertilizer === 0 ? `오늘 (${formatDotDate(stats.lastFertDate)})` : `${stats.fertElapsedStr} 지남 (${formatDotDate(stats.lastFertDate)})`) : '기록 없음';
                 const leafCycleSummary = `신엽 ${stats.avgNewLeafDays !== null ? stats.avgNewLeafDays + '일' : '-'} / 하엽 ${stats.avgDropLeafDays !== null ? stats.avgDropLeafDays + '일' : '-'}`;
 
                 const profileMemoHtml = (p.soilMix || p.specialNote) ? `
@@ -3539,7 +3629,7 @@
                         ${p.isArchived ? `<span class="meta-pill archive-tag">📦 보관된 식물 (물주기 알림 꺼짐)</span>` : `<span class="meta-pill loc">📍 ${escapeHtml(p.location || '미지정')}</span>`}
                         <span class="meta-pill gen">🧬 ${lineage.generation}세대</span>
                         <span class="meta-pill parent-link">${lineage.generation === 0 ? '🌱 원종 개체' : '🌿 모체: ' + escapeHtml(lineage.parentLabel)}</span>
-                        ${p.adoptedDate ? `<span class="meta-pill adopt">🏡 입양일 ${formatDotDate(p.adoptedDate)} (D+${stats.adoptedDays})</span>` : ''}
+                        ${p.adoptedDate ? `<span class="meta-pill adopt">🏡 입양일 ${formatDotDate(p.adoptedDate)} (${stats.adoptedDays === 0 ? '오늘 입양' : stats.adoptedElapsedStr + ' 지남'})</span>` : ''}
                         ${p.species ? `<span class="meta-pill">🏷️ 품종: ${escapeHtml(p.species)}</span>` : ''}
                     </div>
                     ${lineageSectionHtml}
@@ -4172,6 +4262,12 @@
                 });
 
                 document.addEventListener('click', e => {
+                    const setTodayBtn = e.target.closest('[data-set-today]');
+                    if (setTodayBtn) {
+                        setDatePickerValue(setTodayBtn.dataset.setToday, getTodayStr());
+                        return;
+                    }
+
                     const closeTarget = e.target.closest('[data-close]');
                     if (closeTarget) {
                         closeModal(closeTarget.dataset.close);
@@ -4285,6 +4381,183 @@
                 setupPhotoHandlers('input-log-photo', 'paste-log-photo', 'log-photo-preview-wrap', 'log-photo-preview', 'log-photo-btn-label', 'btn-remove-log-photo', false);
             }
 
+
+            // =========================================================
+            // 연 / 월 / 일 직접 선택 드롭다운 컨트롤러
+            // =========================================================
+            function getDaysInMonth(year, month) {
+                return new Date(year, month, 0).getDate();
+            }
+
+            function initYMDSelectPicker(baseId, allowEmpty = false) {
+                const wrap = document.getElementById('ymd-wrap-' + baseId);
+                const hiddenInput = document.getElementById(baseId);
+                if (!wrap || !hiddenInput) return;
+
+                const currentYear = new Date().getFullYear();
+                const minYear = 2000;
+                const maxYear = currentYear + 2;
+
+                const ySel = document.createElement('select');
+                ySel.className = 'ymd-select';
+                ySel.id = baseId + '-y';
+                ySel.setAttribute('aria-label', '연도 선택');
+
+                const mSel = document.createElement('select');
+                mSel.className = 'ymd-select';
+                mSel.id = baseId + '-m';
+                mSel.setAttribute('aria-label', '월 선택');
+
+                const dSel = document.createElement('select');
+                dSel.className = 'ymd-select';
+                dSel.id = baseId + '-d';
+                dSel.setAttribute('aria-label', '일 선택');
+
+                if (allowEmpty) {
+                    const optY = document.createElement('option');
+                    optY.value = '';
+                    optY.textContent = '연도 미지정';
+                    ySel.appendChild(optY);
+
+                    const optM = document.createElement('option');
+                    optM.value = '';
+                    optM.textContent = '월';
+                    mSel.appendChild(optM);
+
+                    const optD = document.createElement('option');
+                    optD.value = '';
+                    optD.textContent = '일';
+                    dSel.appendChild(optD);
+                }
+
+                for (let y = maxYear; y >= minYear; y--) {
+                    const opt = document.createElement('option');
+                    opt.value = String(y);
+                    opt.textContent = `${y}년`;
+                    ySel.appendChild(opt);
+                }
+
+                for (let m = 1; m <= 12; m++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(m).padStart(2, '0');
+                    opt.textContent = `${m}월`;
+                    mSel.appendChild(opt);
+                }
+
+                function populateDays(yearVal, monthVal, selectedDayVal) {
+                    const yNum = Number(yearVal) || currentYear;
+                    const mNum = Number(monthVal) || 1;
+                    const maxDays = getDaysInMonth(yNum, mNum);
+
+                    dSel.innerHTML = '';
+                    if (allowEmpty) {
+                        const optD = document.createElement('option');
+                        optD.value = '';
+                        optD.textContent = '일';
+                        dSel.appendChild(optD);
+                    }
+                    for (let d = 1; d <= maxDays; d++) {
+                        const valStr = String(d).padStart(2, '0');
+                        const opt = document.createElement('option');
+                        opt.value = valStr;
+                        opt.textContent = `${d}일`;
+                        dSel.appendChild(opt);
+                    }
+
+                    if (selectedDayVal) {
+                        const clamped = Math.min(Number(selectedDayVal), maxDays);
+                        dSel.value = String(clamped).padStart(2, '0');
+                    } else if (!allowEmpty) {
+                        dSel.value = '01';
+                    } else {
+                        dSel.value = '';
+                    }
+                }
+
+                function updateHiddenFromSelects() {
+                    const y = ySel.value;
+                    const m = mSel.value;
+                    const d = dSel.value;
+                    if (!y || !m || !d) {
+                        hiddenInput.value = '';
+                    } else {
+                        hiddenInput.value = `${y}-${m}-${d}`;
+                    }
+                }
+
+                ySel.addEventListener('change', () => {
+                    if (allowEmpty && ySel.value && (!mSel.value || !dSel.value)) {
+                        const todayParts = getTodayStr().split('-');
+                        if (!mSel.value) mSel.value = todayParts[1];
+                        populateDays(ySel.value, mSel.value, dSel.value || todayParts[2]);
+                    } else if (allowEmpty && !ySel.value) {
+                        mSel.value = '';
+                        populateDays(currentYear, 1, '');
+                    } else {
+                        populateDays(ySel.value, mSel.value, dSel.value);
+                    }
+                    updateHiddenFromSelects();
+                });
+
+                mSel.addEventListener('change', () => {
+                    if (allowEmpty && mSel.value && !ySel.value) {
+                        ySel.value = String(currentYear);
+                    }
+                    populateDays(ySel.value, mSel.value, dSel.value || (allowEmpty && mSel.value ? '01' : dSel.value));
+                    updateHiddenFromSelects();
+                });
+
+                dSel.addEventListener('change', () => {
+                    if (allowEmpty && dSel.value && (!ySel.value || !mSel.value)) {
+                        const todayParts = getTodayStr().split('-');
+                        if (!ySel.value) ySel.value = todayParts[0];
+                        if (!mSel.value) mSel.value = todayParts[1];
+                        populateDays(ySel.value, mSel.value, dSel.value);
+                    }
+                    updateHiddenFromSelects();
+                });
+
+                wrap.innerHTML = '';
+                wrap.appendChild(ySel);
+                wrap.appendChild(mSel);
+                wrap.appendChild(dSel);
+                populateDays(currentYear, 1, allowEmpty ? '' : '01');
+
+                hiddenInput._syncYMD = function() {
+                    const val = hiddenInput.value;
+                    if (!val) {
+                        if (allowEmpty) {
+                            ySel.value = '';
+                            mSel.value = '';
+                            populateDays(currentYear, 1, '');
+                        } else {
+                            const [ty, tm, td] = getTodayStr().split('-');
+                            ySel.value = ty;
+                            mSel.value = tm;
+                            populateDays(ty, tm, td);
+                            hiddenInput.value = `${ty}-${tm}-${td}`;
+                        }
+                        return;
+                    }
+                    const parts = val.split('-');
+                    if (parts.length === 3) {
+                        ySel.value = parts[0];
+                        mSel.value = parts[1];
+                        populateDays(parts[0], parts[1], parts[2]);
+                        hiddenInput.value = `${ySel.value}-${mSel.value}-${dSel.value}`;
+                    }
+                };
+            }
+
+            function setDatePickerValue(baseId, dateStr) {
+                const hiddenInput = document.getElementById(baseId);
+                if (!hiddenInput) return;
+                hiddenInput.value = dateStr || '';
+                if (typeof hiddenInput._syncYMD === 'function') {
+                    hiddenInput._syncYMD();
+                }
+            }
+
             function init() {
                 const now = new Date();
                 const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
@@ -4292,6 +4565,9 @@
                     `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}(${weekNames[now.getDay()]})`;
 
                 initTheme();
+                initYMDSelectPicker('plant-adopted', true);
+                initYMDSelectPicker('plant-last-watered', false);
+                initYMDSelectPicker('log-date', false);
                 loadState();
                 document.getElementById('sort-select').value = currentSort;
                 bindEvents();
