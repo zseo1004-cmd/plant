@@ -2540,7 +2540,7 @@
                     id: raw.id || ('plant_' + idx + '_' + generateId()),
                     name: String(raw.name || '이름 없는 식물').trim(),
                     species: String(raw.species || raw.cultivar || '').trim(),
-                    baseLeaves: Math.max(0, Number(raw.baseLeaves ?? raw.leafCount ?? 0)),
+                    baseLeaves: Number(raw.baseLeaves ?? raw.leafCount ?? 0),
                     defaultInterval: Math.max(1, Number(raw.defaultInterval ?? raw.waterInterval ?? 7)),
                     parentId: String(raw.parentId || '').trim(),
                     parentNameBackup: String(raw.parentNameBackup || '').trim(),
@@ -2888,8 +2888,9 @@
                 let currentLeaves = Number(plant.baseLeaves || 0);
                 sortedLogs.forEach(log => {
                     if (log.type === 'new_leaf') currentLeaves += 1;
-                    else if (log.type === 'drop_leaf') currentLeaves = Math.max(0, currentLeaves - 1);
+                    else if (log.type === 'drop_leaf') currentLeaves -= 1;
                 });
+                currentLeaves = Math.max(0, currentLeaves);
 
                 const waterDates = sortedLogs.filter(l => l.type === 'water').map(l => l.date);
                 const uniqueWaterDates = Array.from(new Set(waterDates)).sort();
@@ -4156,7 +4157,7 @@
                         if (p) {
                             const oldStats = computePlantStats(p);
                             const leafDelta = targetLeaves - oldStats.currentLeaves;
-                            p.baseLeaves = Math.max(0, p.baseLeaves + leafDelta);
+                            p.baseLeaves = p.baseLeaves + leafDelta;
                             p.parentId = parentId;
                             p.parentNameBackup = parentNameBackup;
                             p.name = name;
