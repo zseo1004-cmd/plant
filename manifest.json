@@ -1,6 +1,6 @@
 {
-  "name": "내 식물 일지",
-  "short_name": "식물 일지",
+  "name": "반려식물 매니저",
+  "short_name": "반려식물",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
