@@ -13,6 +13,8 @@
     <link rel="icon" type="image/png" href="icon-192.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <title>반려식물 매니저 - 스마트 식집사 관리 앱</title>
+    <!-- 엑셀(.xlsx, .xls, .csv) 파싱을 위한 SheetJS 라이브러리 -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
             --primary: #2e7d32;
@@ -51,6 +53,11 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html.scroll-locked {
+            overflow: hidden !important;
+            height: 100%;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
             background-color: var(--bg-body);
@@ -59,6 +66,16 @@
             min-height: 100vh;
             padding-bottom: 48px;
             overflow-x: hidden;
+        }
+
+        /* 모달/라이트박스 열림 시 배경 스크롤 완벽 잠금 */
+        body.scroll-locked {
+            position: fixed !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            overflow: hidden !important;
+            touch-action: none;
         }
 
         button, input, select, textarea {
@@ -76,7 +93,7 @@
             display: none !important;
         }
 
-        /* 상단 고정 헤더: 날짜 잘림 방지 및 균형 레이아웃 */
+        /* 상단 고정 헤더 */
         .app-header {
             position: sticky;
             top: 0;
@@ -308,7 +325,13 @@
             border-color: #bae6fd;
         }
 
-        /* 요약 대시보드 4칸: 4번째 카드 글자 넘침 수정 */
+        .tool-chip-btn.amber {
+            background: var(--amber-bg);
+            color: var(--amber);
+            border-color: #fde68a;
+        }
+
+        /* 요약 대시보드 4칸 */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -354,7 +377,7 @@
             line-height: 1.15;
         }
 
-        /* 상단 뷰 전환 탭 (목록 / 캘린더) */
+        /* 상단 뷰 전환 탭 */
         .view-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -392,7 +415,6 @@
             gap: 9px;
         }
 
-        /* 상태 필터 칩 행 */
         .filter-chips {
             display: flex;
             gap: 6px;
@@ -557,7 +579,6 @@
             gap: 8px;
         }
 
-        /* 식물 이름 2줄 표시 및 #번호 배지 균형 배치 */
         .plant-name {
             font-size: 16px;
             font-weight: 800;
@@ -713,7 +734,6 @@
             color: #b91c1c;
         }
 
-        /* 상세 정보 내 흙배합 & 특이사항 메모 카드 */
         .profile-memo-box {
             background: #fffbeb;
             border: 1px solid #fde68a;
@@ -744,7 +764,6 @@
             line-height: 1.4;
         }
 
-        /* 카드 주기 요약 바 */
         .cycle-summary-strip {
             margin-top: 10px;
             padding: 8px 10px;
@@ -763,7 +782,6 @@
             font-weight: 800;
         }
 
-        /* 카드 하단 액션 버튼 */
         .card-actions {
             margin-top: 11px;
             display: grid;
@@ -776,7 +794,6 @@
             font-size: 12px;
         }
 
-        /* 빈 상태 */
         .empty-box {
             background: #fff;
             border: 1.5px dashed #cbd5e1;
@@ -814,26 +831,6 @@
             background: #f1f5f9;
             font-weight: 800;
             font-size: 14px;
-        }
-
-        .cal-today-row {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
-
-        .cal-today-btn {
-            padding: 6px 16px;
-            border-radius: 999px;
-            background: #dcfce7;
-            color: #15803d;
-            font-weight: 800;
-            font-size: 12.5px;
-        }
-
-        body.dark-mode .cal-today-btn {
-            background: #14532d;
-            color: #bbf7d0;
         }
 
         .cal-weekdays {
@@ -911,6 +908,7 @@
             align-items: flex-end;
             justify-content: center;
             padding: 0;
+            overscroll-behavior: contain;
         }
 
         @media (min-width: 600px) {
@@ -931,6 +929,7 @@
             overflow: hidden;
             box-shadow: var(--shadow-md);
             animation: slideUp 0.18s ease-out;
+            touch-action: auto;
         }
 
         @media (min-width: 600px) {
@@ -975,6 +974,8 @@
         .modal-body {
             padding: 16px 18px 22px;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             display: flex;
             flex-direction: column;
             gap: 13px;
@@ -1103,6 +1104,167 @@
             background: #f3e8ff;
             color: #6d28d9;
             border-color: #c084fc;
+        }
+
+        /* 빠른 물주기/물교체 메모 태그 칩 */
+        .quick-tag-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .quick-tag-chip {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            background: #f0f9ff;
+            color: #0369a1;
+            border: 1.5px solid #bae6fd;
+            transition: all 0.12s ease;
+        }
+
+        .quick-tag-chip.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+
+        body.dark-mode .quick-tag-chip {
+            background: #0c2d48;
+            color: #7dd3fc;
+            border-color: #0369a1;
+        }
+
+        body.dark-mode .quick-tag-chip.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+        }
+
+        /* 퀵 태그칩 인라인 편집 패널 */
+        .tag-editor-panel {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tag-editor-add-row {
+            display: grid;
+            grid-template-columns: 56px 1fr auto;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .tag-editor-add-row .form-input {
+            height: 36px;
+            font-size: 12.5px;
+            padding: 0 8px;
+        }
+
+        .tag-editor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-height: 190px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .tag-editor-item {
+            display: grid;
+            grid-template-columns: 46px 1fr auto;
+            gap: 5px;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 4px 6px;
+        }
+
+        .tag-editor-item input {
+            height: 30px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 0 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: #f8fafc;
+            outline: none;
+            width: 100%;
+        }
+
+        .tag-editor-item input:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+        }
+
+        .tag-editor-item input.emoji-in {
+            text-align: center;
+            padding: 0 2px;
+        }
+
+        .tag-editor-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .tag-mini-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tag-mini-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .tag-mini-btn.del {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        body.dark-mode .tag-editor-panel {
+            background: #0f172a;
+            border-color: #334155;
+        }
+
+        body.dark-mode .tag-editor-item {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        body.dark-mode .tag-editor-item input {
+            background: #0f172a;
+            color: #f1f5f9;
+        }
+
+        body.dark-mode .tag-editor-item input:focus {
+            border-color: #4ade80;
+            background: #0b1120;
+        }
+
+        body.dark-mode .tag-mini-btn {
+            background: #0f172a;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .tag-mini-btn.del {
+            background: #3f1515;
+            color: #f87171;
         }
 
         .inline-add-row {
@@ -1348,6 +1510,65 @@
             font-weight: 700;
         }
 
+        /* 엑셀 불러오기 미리보기 스타일 */
+        .excel-summary-banner {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 12.5px;
+            color: #166534;
+            line-height: 1.45;
+        }
+
+        body.dark-mode .excel-summary-banner {
+            background: #132a1c;
+            border-color: #1e462d;
+            color: #86efac;
+        }
+
+        .excel-preview-table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            overflow-x: auto;
+            max-height: 230px;
+            overscroll-behavior: contain;
+            background: var(--bg-card);
+        }
+
+        .excel-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            text-align: left;
+        }
+
+        .excel-preview-table th {
+            position: sticky;
+            top: 0;
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 800;
+            padding: 7px 9px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .excel-preview-table td {
+            padding: 7px 9px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            white-space: nowrap;
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark-mode .excel-preview-table th {
+            background: #0f172a;
+            color: #cbd5e1;
+        }
+
         .lightbox-backdrop {
             position: fixed;
             inset: 0;
@@ -1358,6 +1579,8 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
+            overscroll-behavior: contain;
+            touch-action: none;
         }
 
         .lightbox-backdrop img {
@@ -1501,6 +1724,12 @@
             background: #0c2d48;
             color: #38bdf8;
             border-color: #0369a1;
+        }
+
+        body.dark-mode .tool-chip-btn.amber {
+            background: #3b2606;
+            color: #fbbf24;
+            border-color: #78350f;
         }
 
         body.dark-mode .view-tabs {
@@ -1977,19 +2206,23 @@
     </header>
 
     <main class="container">
-        <!-- 툴바: 백업, 복원, 캘린더 알람 내보내기, 엑셀, 장소 관리 -->
+        <!-- 툴바: 백업, 복원, 캘린더 알람 내보내기, 엑셀 불러오기/내보내기, 장소 관리 -->
         <div class="quick-tools-bar" id="backup-banner">
             <div class="backup-hint" id="backup-banner-text">
                 📱 기기 자동 저장 중 · 주기적으로 <strong>백업 (JSON)</strong>을 저장하세요.
             </div>
             <div class="quick-tools-btns">
                 <div class="tool-chip-btn">
-                    <span>📥 불러오기</span>
+                    <span>📥 JSON복원</span>
                     <input type="file" id="input-quick-import-json" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
                 </div>
                 <button type="button" class="tool-chip-btn green" id="btn-quick-export-json">📤 백업</button>
-                <button type="button" class="tool-chip-btn blue" id="btn-export-ics" title="스마트폰 캘린더에 물주기 알람 등록">📅 캘린더 알람 (.ics)</button>
-                <button type="button" class="tool-chip-btn" id="btn-quick-export-csv">📊 엑셀</button>
+                <div class="tool-chip-btn amber" title="기존 관리하던 엑셀(.xlsx, .xls, .csv) 파일 불러오기">
+                    <span>📂 엑셀 불러오기</span>
+                    <input type="file" id="input-import-excel" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;">
+                </div>
+                <button type="button" class="tool-chip-btn" id="btn-quick-export-csv">📊 엑셀저장</button>
+                <button type="button" class="tool-chip-btn blue" id="btn-export-ics" title="스마트폰 캘린더에 물주기 알람 등록">📅 알람(.ics)</button>
                 <button type="button" class="tool-chip-btn purple" id="btn-open-loc-manage">⚙️ 장소</button>
             </div>
         </div>
@@ -2065,7 +2298,6 @@
                     <div class="cal-month-title" id="cal-month-title">2026년 12월</div>
                     <button type="button" class="cal-nav-btn" id="btn-cal-next">▶</button>
                 </div>
-                <div class="cal-today-row"><button type="button" class="cal-today-btn" id="btn-cal-today">📍 오늘</button></div>
                 <div class="cal-weekdays">
                     <div style="color:#ef4444;">일</div>
                     <div>월</div>
@@ -2291,6 +2523,128 @@
         </div>
     </div>
 
+    <!-- 모달 2-2: 오늘 물주기 / 오늘 물교체 상세 메모 모달 (퀵 태그칩 편집 지원) -->
+    <div id="modal-quick-water" class="modal-backdrop hidden">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h2 class="modal-title" id="quick-water-modal-title">💧 오늘 물주기 상세 기록</h2>
+                <button type="button" class="modal-close" data-close="modal-quick-water">✕</button>
+            </div>
+            <form id="form-quick-water" class="modal-body">
+                <input type="hidden" id="quick-water-plant-id">
+                <input type="hidden" id="quick-water-log-type" value="water">
+
+                <div style="background:var(--blue-bg); border:1px solid #bae6fd; border-radius:11px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div style="font-size:13px; font-weight:800; color:var(--blue);" id="quick-water-plant-banner">🌱 식물 이름</div>
+                    <span class="meta-pill cycle" id="quick-water-type-badge">💧 물주기</span>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <label class="form-label" for="quick-water-date-y">물 준 날짜 (기본 오늘)</label>
+                        <button type="button" class="tool-chip-btn green" data-set-today="quick-water-date" style="padding:2px 8px; font-size:11px;">오늘 날짜</button>
+                    </div>
+                    <input type="hidden" id="quick-water-date">
+                    <div class="ymd-picker-row" id="ymd-wrap-quick-water-date"></div>
+                </div>
+
+                <div class="form-group">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                        <label class="form-label">자주 쓰는 관리 태그 (눌러서 메모에 추가)</label>
+                        <button type="button" class="tool-chip-btn purple" id="btn-toggle-tag-editor" style="padding:2px 8px; font-size:11px;">✏️ 태그 편집</button>
+                    </div>
+                    <div class="quick-tag-chips-wrap" id="quick-water-tag-chips"></div>
+
+                    <!-- 퀵 태그칩 인라인 편집 패널 -->
+                    <div class="tag-editor-panel hidden" id="quick-tag-editor-panel">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                            <span style="font-size:11.5px; font-weight:800; color:var(--text-main);">⚙️ 관리 태그 칩 편집 (자동 저장)</span>
+                            <button type="button" class="tool-chip-btn" id="btn-reset-quick-tags" style="padding:2px 7px; font-size:10.5px;">↺ 기본값 복원</button>
+                        </div>
+                        <div class="tag-editor-add-row">
+                            <input type="text" class="form-input" id="new-quick-tag-emoji" placeholder="🌿" maxlength="4" style="text-align:center;">
+                            <input type="text" class="form-input" id="new-quick-tag-label" placeholder="새 태그 입력 (예: 메네델 희석)">
+                            <button type="button" class="btn btn-primary" id="btn-add-quick-tag" style="height:36px; padding:0 10px; font-size:12px;">＋ 추가</button>
+                        </div>
+                        <div class="tag-editor-list" id="quick-tag-editor-list"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="quick-water-note">상세 메모 (선택 · 잎분무, 물 양, 특이사항 등)</label>
+                    <input type="text" class="form-input" id="quick-water-note" placeholder="예: 잎분무 병행, 메네델 희석 관수, 겉흙 마름 확인">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">사진 첨부 (선택)</label>
+                    <div class="photo-upload-box">
+                        <div class="photo-btn-row">
+                            <div class="overlay-file-btn">
+                                <span id="qw-photo-btn-label">📷 사진 선택</span>
+                                <input type="file" id="input-qw-photo" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="paste-zone" contenteditable="true" id="paste-qw-photo">📋 갤러리 사진 복사 후 길게 눌러 붙여넣기</div>
+                        <div class="photo-preview-wrap hidden" id="qw-photo-preview-wrap">
+                            <img id="qw-photo-preview" src="" alt="물주기 사진 미리보기">
+                            <button type="button" class="btn-remove-photo" id="btn-remove-qw-photo">✕ 사진 삭제</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1.25fr; gap:8px; margin-top:4px;">
+                    <button type="button" class="btn btn-outline" id="btn-quick-water-instant" style="height:46px; font-size:13px;">⚡ 메모 없이 바로 완료</button>
+                    <button type="submit" class="btn btn-primary" style="height:46px; font-size:13.5px;">💧 기록 저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 모달 2-3: 엑셀(.xlsx, .xls, .csv) 불러오기 미리보기 및 등록 모달 -->
+    <div id="modal-excel-import" class="modal-backdrop hidden">
+        <div class="modal-panel" style="max-width:560px;">
+            <div class="modal-header">
+                <h2 class="modal-title">📊 엑셀 파일 불러오기 및 자동 등록</h2>
+                <button type="button" class="modal-close" data-close="modal-excel-import">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" id="excel-sheet-select-group">
+                    <label class="form-label" for="excel-sheet-select">불러올 시트(Sheet) 선택</label>
+                    <select class="form-select" id="excel-sheet-select"></select>
+                </div>
+
+                <div class="excel-summary-banner" id="excel-parse-summary">
+                    엑셀 파일을 분석하는 중입니다...
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">추출된 식물 데이터 미리보기 (상위 30건)</label>
+                    <div class="excel-preview-table-wrap">
+                        <table class="excel-preview-table">
+                            <thead>
+                                <tr>
+                                    <th>식물 이름</th>
+                                    <th>품종</th>
+                                    <th>장소</th>
+                                    <th>잎수</th>
+                                    <th>주기</th>
+                                    <th>추출된 기록</th>
+                                </tr>
+                            </thead>
+                            <tbody id="excel-preview-tbody"></tbody>
+                        </table>
+                    </div>
+                    <span class="field-hint">※ 같은 이름의 기존 식물이 있을 경우, 병합 모드에서는 기존 식물 정보와 타임라인에 기록이 이어서 추가됩니다.</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+                    <button type="button" class="btn btn-primary" id="btn-excel-merge-import" style="height:46px; font-size:13px;">➕ 기존 데이터에 추가/병합</button>
+                    <button type="button" class="btn btn-outline" id="btn-excel-replace-import" style="height:46px; font-size:13px; color:var(--amber); border-color:#fcd34d;">🔄 기존 목록 교체 후 등록</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 모달 3: 식물 상세 정보 & 타임라인 -->
     <div id="modal-detail" class="modal-backdrop hidden">
         <div class="modal-panel">
@@ -2362,6 +2716,16 @@
             const LEGACY_KEYS = ['plantButlerData_v1', 'plantManagerData', 'plant_butler_v3_data', 'plant_butler_v3', 'plant_butler_v2', 'plant_butler_v1'];
             const DEFAULT_LOCATIONS = ['거실 창가', '베란다', '식물등 아래', '방 책상', '침실', '주방'];
 
+            const DEFAULT_QUICK_TAGS = [
+                { id: 'qt_1', emoji: '💦', label: '잎분무' },
+                { id: 'qt_2', emoji: '🚿', label: '저면관수' },
+                { id: 'qt_3', emoji: '💧', label: '듬뿍 관수' },
+                { id: 'qt_4', emoji: '🧪', label: '액비 희석' },
+                { id: 'qt_5', emoji: '🐛', label: '방제/살충' },
+                { id: 'qt_6', emoji: '🍃', label: '잎 닦아줌' },
+                { id: 'qt_7', emoji: '☀️', label: '햇빛/통풍' }
+            ];
+
             const LOG_TYPE_META = {
                 water: { icon: '💧', label: '물주기' },
                 water_change: { icon: '💦', label: '물교체 (수경)' },
@@ -2381,6 +2745,8 @@
 
             let plants = [];
             let customLocations = DEFAULT_LOCATIONS.slice();
+            let quickWaterTags = DEFAULT_QUICK_TAGS.map(t => ({ ...t }));
+            let isQuickTagEditorOpen = false;
             let currentSort = 'water_asc';
             let activeStatusFilter = 'all';
             let activeLocationFilter = 'all';
@@ -2401,11 +2767,16 @@
 
             let draftPlantPhoto = '';
             let draftLogPhoto = '';
+            let draftQuickWaterPhoto = '';
             let selectedPlantLoc = '';
             let selectedLogType = 'water';
             let selectedMoveLoc = '';
             let confirmCallback = null;
             let toastTimer = null;
+
+            // 엑셀 불러오기 상태 변수
+            let loadedWorkbook = null;
+            let parsedExcelResult = null;
 
             const THEME_STORAGE_KEY = 'plant_butler_theme_v1';
 
@@ -2521,7 +2892,6 @@
                     .replace(/"/g, '&quot;');
             }
 
-            // 식물 이름과 #1 번호 배지를 균형 있게 렌더링하는 헬퍼
             function formatPlantNameWithBadge(rawName) {
                 const full = String(rawName || '').trim();
                 const match = full.match(/^(.*?)\s*(#\d+)$/);
@@ -2539,16 +2909,42 @@
                 toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
             }
 
+            // =========================================================
+            // 배경(밑에 창) 스크롤 완벽 잠금 및 히스토리 스택 관리
+            // =========================================================
             const overlayStack = [];
             let ignoreNextPopState = false;
+            let lockedScrollY = 0;
+            let isBackgroundLocked = false;
+
+            function syncBackgroundScrollLock() {
+                const hasAnyOpen = overlayStack.length > 0 ||
+                    document.querySelectorAll('.modal-backdrop:not(.hidden), .lightbox-backdrop:not(.hidden)').length > 0;
+
+                if (hasAnyOpen && !isBackgroundLocked) {
+                    lockedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+                    document.documentElement.classList.add('scroll-locked');
+                    document.body.classList.add('scroll-locked');
+                    document.body.style.top = `-${lockedScrollY}px`;
+                    isBackgroundLocked = true;
+                } else if (!hasAnyOpen && isBackgroundLocked) {
+                    document.documentElement.classList.remove('scroll-locked');
+                    document.body.classList.remove('scroll-locked');
+                    document.body.style.top = '';
+                    isBackgroundLocked = false;
+                    window.scrollTo(0, lockedScrollY);
+                }
+            }
 
             function pushOverlayHistory(overlayId) {
                 const idx = overlayStack.indexOf(overlayId);
-                if (idx !== -1) return;
-                overlayStack.push(overlayId);
-                try {
-                    window.history.pushState({ plantOverlay: overlayId, depth: overlayStack.length }, '');
-                } catch (e) {}
+                if (idx === -1) {
+                    overlayStack.push(overlayId);
+                    try {
+                        window.history.pushState({ plantOverlay: overlayId, depth: overlayStack.length }, '');
+                    } catch (e) {}
+                }
+                syncBackgroundScrollLock();
             }
 
             function popOverlayHistory(overlayId) {
@@ -2562,6 +2958,7 @@
                         }
                     } catch (e) {}
                 }
+                syncBackgroundScrollLock();
             }
 
             function openModal(id) {
@@ -2571,6 +2968,8 @@
                 el.classList.remove('hidden');
                 if (wasHidden) {
                     pushOverlayHistory(id);
+                } else {
+                    syncBackgroundScrollLock();
                 }
             }
 
@@ -2584,6 +2983,8 @@
                 }
                 if (wasOpen && !fromPopState) {
                     popOverlayHistory(id);
+                } else {
+                    syncBackgroundScrollLock();
                 }
             }
 
@@ -2604,6 +3005,8 @@
                 lb.classList.remove('hidden');
                 if (wasHidden) {
                     pushOverlayHistory('lightbox');
+                } else {
+                    syncBackgroundScrollLock();
                 }
             }
 
@@ -2613,6 +3016,8 @@
                 lb.classList.add('hidden');
                 if (wasOpen && !fromPopState) {
                     popOverlayHistory('lightbox');
+                } else {
+                    syncBackgroundScrollLock();
                 }
             }
 
@@ -2672,6 +3077,25 @@
                 return rawType;
             }
 
+            function normalizeQuickTags(rawList) {
+                if (!Array.isArray(rawList) || rawList.length === 0) {
+                    return DEFAULT_QUICK_TAGS.map(t => ({ ...t }));
+                }
+                const cleaned = rawList
+                    .map((t, idx) => {
+                        if (typeof t === 'string') {
+                            return { id: 'qt_' + idx + '_' + generateId(), emoji: '🏷️', label: t.trim() };
+                        }
+                        return {
+                            id: t.id || ('qt_' + idx + '_' + generateId()),
+                            emoji: String(t.emoji || '🏷️').trim(),
+                            label: String(t.label || '').trim()
+                        };
+                    })
+                    .filter(t => t.label.length > 0);
+                return cleaned.length > 0 ? cleaned : DEFAULT_QUICK_TAGS.map(t => ({ ...t }));
+            }
+
             function normalizePlant(raw, idx = 0) {
                 const today = getTodayStr();
                 const logs = Array.isArray(raw.logs) ? raw.logs.map(l => ({
@@ -2690,7 +3114,7 @@
                     id: raw.id || ('plant_' + idx + '_' + generateId()),
                     name: String(raw.name || '이름 없는 식물').trim(),
                     species: String(raw.species || raw.cultivar || '').trim(),
-                    baseLeaves: Number(raw.baseLeaves ?? raw.leafCount ?? 0) || 0,
+                    baseLeaves: Math.max(0, Number(raw.baseLeaves ?? raw.leafCount ?? 0)),
                     defaultInterval: Math.max(1, Number(raw.defaultInterval ?? raw.waterInterval ?? 7)),
                     isHydro: Boolean(raw.isHydro),
                     hydroInterval: Math.max(1, Number(raw.hydroInterval ?? 7)),
@@ -2769,12 +3193,13 @@
                     dirtySinceBackup = true;
                 }
                 const payload = {
-                    version: 6,
+                    version: 7,
                     updatedAt: new Date().toISOString(),
                     lastBackupAt: lastBackupAt,
                     dirtySinceBackup: dirtySinceBackup,
                     sortPreference: currentSort,
                     customLocations: customLocations,
+                    quickWaterTags: quickWaterTags,
                     plants: plants
                 };
                 try {
@@ -2810,6 +3235,7 @@
                     if (!rawStr) {
                         plants = createSamplePlants();
                         customLocations = DEFAULT_LOCATIONS.slice();
+                        quickWaterTags = DEFAULT_QUICK_TAGS.map(t => ({ ...t }));
                         saveState(false);
                         return;
                     }
@@ -2821,6 +3247,9 @@
                         plants = parsed.plants.map((p, i) => normalizePlant(p, i));
                         if (Array.isArray(parsed.customLocations) && parsed.customLocations.length > 0) {
                             customLocations = parsed.customLocations;
+                        }
+                        if (Array.isArray(parsed.quickWaterTags) && parsed.quickWaterTags.length > 0) {
+                            quickWaterTags = normalizeQuickTags(parsed.quickWaterTags);
                         }
                         if (parsed.sortPreference) currentSort = parsed.sortPreference;
                         if (parsed.lastBackupAt) lastBackupAt = parsed.lastBackupAt;
@@ -2859,9 +3288,6 @@
                 }
             }
 
-            // =========================================================
-            // 세대(Generation) 및 원종 -> 현재 개체 계보(Lineage) 계산
-            // =========================================================
             function getPlantLineage(plant) {
                 if (!plant) return { generation: 0, parent: null, parentLabel: '- (원종)', ancestors: [], chain: [] };
                 const visited = new Set([plant.id]);
@@ -3042,11 +3468,9 @@
                 let currentLeaves = Number(plant.baseLeaves || 0);
                 sortedLogs.forEach(log => {
                     if (log.type === 'new_leaf') currentLeaves += 1;
-                    else if (log.type === 'drop_leaf') currentLeaves -= 1;
+                    else if (log.type === 'drop_leaf') currentLeaves = Math.max(0, currentLeaves - 1);
                 });
-                currentLeaves = Math.max(0, currentLeaves);
 
-                // 일반 토양 물주기 계산
                 const waterDates = sortedLogs.filter(l => l.type === 'water').map(l => l.date);
                 const uniqueWaterDates = Array.from(new Set(waterDates)).sort();
                 const smartWater = calculateSmartWaterCycle(uniqueWaterDates, plant.defaultInterval);
@@ -3062,7 +3486,6 @@
                 if (daysUntilWater <= 0) waterStatus = 'urgent';
                 else if (daysUntilWater <= 4) waterStatus = 'soon';
 
-                // 수경재배 물교체 주기 계산
                 const hydroChangeDates = sortedLogs.filter(l => l.type === 'water_change').map(l => l.date);
                 const uniqueHydroDates = Array.from(new Set(hydroChangeDates)).sort();
                 const smartHydro = calculateSmartWaterCycle(uniqueHydroDates, plant.hydroInterval || 7);
@@ -3263,7 +3686,6 @@
                         if (p.isHydro) {
                             hydroCount++;
                         } else {
-                            // 수경재배 체크된 식물은 물주기 알림(오늘 물줄 식물 / 4일 이내 물줄 식물)에서 제외
                             if (stats.daysUntilWater <= 0) urgentCount++;
                             if (stats.daysUntilWater <= 4) due4Count++;
                         }
@@ -3293,7 +3715,6 @@
                         if (!plant.isArchived) return false;
                     } else {
                         if (plant.isArchived) return false;
-                        // 수경재배는 오늘 물주기 / 4일 이내 물주기 알림 필터에서 제외
                         if (activeStatusFilter === 'urgent' && (plant.isHydro || stats.daysUntilWater > 0)) return false;
                         if (activeStatusFilter === 'due4' && (plant.isHydro || stats.daysUntilWater > 4)) return false;
                         if (activeStatusFilter === 'hydro' && !plant.isHydro) return false;
@@ -3359,7 +3780,6 @@
                         ddayText = '📦 보관됨 (알람 꺼짐)';
                         ddayClass = 'dday-archive';
                     } else if (plant.isHydro) {
-                        // 수경재배 전용 배지 표시 (물주기 알림 끄기 적용됨)
                         if (stats.daysUntilHydroChange <= 0) {
                             ddayText = stats.daysUntilHydroChange === 0
                                 ? `💦 물교체 권장일 (오늘)`
@@ -3388,7 +3808,6 @@
 
                     const lineage = getPlantLineage(plant);
                     const thumbHtml = plant.photo ? `<img src="${plant.photo}" alt="${escapeHtml(plant.name)}">` : (plant.isHydro ? '💧' : '🪴');
-                    const hydroTag = plant.isHydro ? `<span class="meta-pill hydro-tag">💦 수경재배 (물알림 OFF)</span>` : '';
                     const genBadge = `<span class="meta-pill gen">🧬 ${lineage.generation}세대</span>`;
                     const parentBadge = lineage.generation === 0
                         ? `<span class="meta-pill parent-link">🌱 모체: 원종</span>`
@@ -3484,11 +3903,11 @@
                         }
                     }
                     p.logs.forEach(l => {
-                        if (l.type === 'water') pushEvent(l.date, 'watered', p);
-                        else if (l.type === 'water_change') pushEvent(l.date, 'water_changed', p);
-                        else if (l.type === 'repot') pushEvent(l.date, 'repot', p);
-                        else if (l.type === 'topdress') pushEvent(l.date, 'topdress', p);
-                        else if (l.type === 'fertilizer') pushEvent(l.date, 'fertilizer', p);
+                        if (l.type === 'water') pushEvent(l.date, 'watered', p, l.note);
+                        else if (l.type === 'water_change') pushEvent(l.date, 'water_changed', p, l.note);
+                        else if (l.type === 'repot') pushEvent(l.date, 'repot', p, l.note);
+                        else if (l.type === 'topdress') pushEvent(l.date, 'topdress', p, l.note);
+                        else if (l.type === 'fertilizer') pushEvent(l.date, 'fertilizer', p, l.note);
                         else pushEvent(l.date, 'growth', p, (LOG_TYPE_META[l.type]?.label || '관리 기록'));
                     });
                 });
@@ -3545,16 +3964,16 @@
                         } else if (ev.type === 'scheduled_hydro') {
                             badge = `<span class="meta-pill hydro-tag">🔄 수경 물교체 예정</span>`;
                             actionBtn = `<button type="button" class="tool-chip-btn blue" data-quick-hydro-change="${ev.plant.id}">💦 물교체</button>`;
-                        } else if (ev.type === 'watered') badge = `<span class="meta-pill adopt">💧 물주기 완료</span>`;
-                        else if (ev.type === 'water_changed') badge = `<span class="meta-pill hydro-tag">💦 물교체 완료</span>`;
+                        } else if (ev.type === 'watered') badge = `<span class="meta-pill adopt">💧 물주기 완료${ev.detailText ? ' · ' + escapeHtml(ev.detailText) : ''}</span>`;
+                        else if (ev.type === 'water_changed') badge = `<span class="meta-pill hydro-tag">💦 물교체 완료${ev.detailText ? ' · ' + escapeHtml(ev.detailText) : ''}</span>`;
                         else if (ev.type === 'repot') badge = `<span class="meta-pill repot">🪴 분갈이</span>`;
                         else if (ev.type === 'topdress') badge = `<span class="meta-pill topdress">⛰️ 복토</span>`;
                         else if (ev.type === 'fertilizer') badge = `<span class="meta-pill loc">🧪 영양제</span>`;
                         else badge = `<span class="meta-pill leaf">🌱 ${escapeHtml(ev.detailText || '상태 기록')}</span>`;
 
                         html += `
-                            <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:10px; font-size:12.5px;">
-                                <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:10px; font-size:12.5px; gap:6px;">
+                                <div style="min-width:0; flex:1;">
                                     <strong>${escapeHtml(ev.plant.name)}</strong>
                                     <span style="margin-left:6px;">${badge}</span>
                                 </div>
@@ -3565,6 +3984,127 @@
                     html += `</div>`;
                 }
                 detailEl.innerHTML = html;
+            }
+
+            // =========================================================
+            // 오늘 물주기 / 오늘 물교체 상세 메모 모달 & 퀵 태그칩 편집기
+            // =========================================================
+            function renderQuickWaterTagChips() {
+                const wrap = document.getElementById('quick-water-tag-chips');
+                const noteInput = document.getElementById('quick-water-note');
+                if (!wrap) return;
+
+                const currentParts = noteInput
+                    ? noteInput.value.split(',').map(s => s.trim()).filter(Boolean)
+                    : [];
+
+                wrap.innerHTML = '';
+                quickWaterTags.forEach(tag => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'quick-tag-chip' + (currentParts.includes(tag.label) ? ' active' : '');
+                    btn.dataset.tag = tag.label;
+                    btn.textContent = `${tag.emoji ? tag.emoji + ' ' : ''}${tag.label}`;
+                    wrap.appendChild(btn);
+                });
+            }
+
+            function renderQuickTagEditorList() {
+                const listEl = document.getElementById('quick-tag-editor-list');
+                if (!listEl) return;
+                listEl.innerHTML = '';
+
+                if (quickWaterTags.length === 0) {
+                    listEl.innerHTML = '<div style="font-size:11.5px; color:var(--text-sub); text-align:center; padding:8px;">등록된 태그가 없습니다. 위에서 새 태그를 추가해 보세요.</div>';
+                    return;
+                }
+
+                quickWaterTags.forEach((tag, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'tag-editor-item';
+                    row.innerHTML = `
+                        <input type="text" class="emoji-in" value="${escapeHtml(tag.emoji)}" maxlength="4" data-tag-edit-emoji="${tag.id}" aria-label="태그 아이콘">
+                        <input type="text" value="${escapeHtml(tag.label)}" data-tag-edit-label="${tag.id}" aria-label="태그 이름">
+                        <div class="tag-editor-actions">
+                            <button type="button" class="tag-mini-btn" data-tag-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="위로 이동">▲</button>
+                            <button type="button" class="tag-mini-btn" data-tag-move-down="${idx}" ${idx === quickWaterTags.length - 1 ? 'disabled' : ''} title="아래로 이동">▼</button>
+                            <button type="button" class="tag-mini-btn del" data-tag-del="${tag.id}" title="태그 삭제">✕</button>
+                        </div>
+                    `;
+                    listEl.appendChild(row);
+                });
+            }
+
+            function openQuickWaterModal(plantId, logType = 'water') {
+                const p = plants.find(item => item.id === plantId);
+                if (!p) return;
+                if (p.isArchived) {
+                    showToast('📦 보관함 식물은 알람 및 기록이 중지되어 있습니다.');
+                    return;
+                }
+
+                const isHydroChange = logType === 'water_change';
+                document.getElementById('form-quick-water').reset();
+                document.getElementById('quick-water-plant-id').value = p.id;
+                document.getElementById('quick-water-log-type').value = logType;
+                setDatePickerValue('quick-water-date', getTodayStr());
+
+                draftQuickWaterPhoto = '';
+                document.getElementById('qw-photo-preview-wrap').classList.add('hidden');
+                document.getElementById('qw-photo-btn-label').textContent = '📷 사진 선택';
+
+                document.getElementById('quick-water-modal-title').textContent = isHydroChange
+                    ? '💦 오늘 물교체 상세 기록'
+                    : '💧 오늘 물주기 상세 기록';
+                document.getElementById('quick-water-plant-banner').textContent = `🌱 ${p.name}`;
+                const typeBadge = document.getElementById('quick-water-type-badge');
+                typeBadge.textContent = isHydroChange ? '💦 수경 물교체' : '💧 물주기';
+                typeBadge.className = isHydroChange ? 'meta-pill hydro-tag' : 'meta-pill cycle';
+
+                const noteInput = document.getElementById('quick-water-note');
+                noteInput.placeholder = isHydroChange
+                    ? '예: 유리병 세척 후 깨끗한 물로 교체, 액비 2방울 추가'
+                    : '예: 잎분무 병행, 메네델 희석 관수, 겉흙 마름 확인';
+
+                isQuickTagEditorOpen = false;
+                document.getElementById('quick-tag-editor-panel').classList.add('hidden');
+                document.getElementById('btn-toggle-tag-editor').textContent = '✏️ 태그 편집';
+                renderQuickWaterTagChips();
+
+                openModal('modal-quick-water');
+            }
+
+            function commitQuickWaterRecord(plantId, logType, dateStr, noteStr, photoData) {
+                const p = plants.find(item => item.id === plantId);
+                if (!p) return;
+
+                const isHydroChange = logType === 'water_change';
+                const cleanNote = String(noteStr || '').trim();
+                const finalNote = cleanNote || (isHydroChange ? '수경 물교체 완료' : '물주기 완료');
+
+                p.logs.push({
+                    id: generateId(),
+                    type: isHydroChange ? 'water_change' : 'water',
+                    date: dateStr || getTodayStr(),
+                    note: finalNote,
+                    photo: photoData || ''
+                });
+                p.logs.sort((a, b) => a.date.localeCompare(b.date));
+
+                saveState(true);
+                renderPlantList();
+                if (activeTab === 'calendar') renderCalendar();
+                closeModal('modal-quick-water');
+
+                if (!document.getElementById('modal-detail').classList.contains('hidden') && detailPlantId === p.id) {
+                    openDetailModal(p.id, true);
+                }
+
+                const toastIcon = isHydroChange ? '💦' : '💧';
+                const toastAction = isHydroChange ? '물교체' : '물주기';
+                showToast(cleanNote
+                    ? `${toastIcon} '${p.name}' ${toastAction} 완료! (${cleanNote})`
+                    : `${toastIcon} '${p.name}' 오늘 ${toastAction} 완료!`);
             }
 
             function toggleHydroFormFields(isHydro) {
@@ -3661,7 +4201,7 @@
 
                 const noteInput = document.getElementById('log-note');
                 const placeholders = {
-                    water: '예: 저면관수 20분, 겉흙 마름 확인 후 관수',
+                    water: '예: 잎분무 병행, 저면관수 20분, 겉흙 마름 확인 후 관수',
                     water_change: '예: 유리병 세척 후 깨끗한 물로 전체 물교체 완료',
                     sprout: '예: 마디에서 새순 눈이 올라옴 (잎 수 변동 없음)',
                     new_leaf_start: '예: 새 잎이 돌돌 말린 채 올라오기 시작',
@@ -3965,7 +4505,6 @@
                                 <div class="cal-month-title" id="detail-cal-month-title" style="font-size:14.5px;"></div>
                                 <button type="button" class="cal-nav-btn" id="btn-detail-cal-next">▶</button>
                             </div>
-                            <div class="cal-today-row"><button type="button" class="cal-today-btn" id="btn-detail-cal-today">📍 오늘</button></div>
                             <div class="cal-weekdays">
                                 <div style="color:#ef4444;">일</div>
                                 <div>월</div>
@@ -3984,34 +4523,14 @@
                 const detailQuickWater = document.getElementById('btn-detail-quick-water');
                 if (detailQuickWater) {
                     detailQuickWater.addEventListener('click', () => {
-                        if (p.isArchived) {
-                            showToast('📦 보관함 식물은 알람이 꺼져 있습니다.');
-                            return;
-                        }
-                        p.logs.push({ id: generateId(), type: 'water', date: getTodayStr(), note: '빠른 물주기 체크', photo: '' });
-                        p.logs.sort((a, b) => a.date.localeCompare(b.date));
-                        saveState(true);
-                        renderPlantList();
-                        if (activeTab === 'calendar') renderCalendar();
-                        openDetailModal(p.id, true);
-                        showToast(`💧 '${p.name}' 오늘 물주기 완료!`);
+                        openQuickWaterModal(p.id, 'water');
                     });
                 }
 
                 const detailQuickHydro = document.getElementById('btn-detail-quick-hydro');
                 if (detailQuickHydro) {
                     detailQuickHydro.addEventListener('click', () => {
-                        if (p.isArchived) {
-                            showToast('📦 보관함 상태입니다.');
-                            return;
-                        }
-                        p.logs.push({ id: generateId(), type: 'water_change', date: getTodayStr(), note: '빠른 수경 물교체 체크', photo: '' });
-                        p.logs.sort((a, b) => a.date.localeCompare(b.date));
-                        saveState(true);
-                        renderPlantList();
-                        if (activeTab === 'calendar') renderCalendar();
-                        openDetailModal(p.id, true);
-                        showToast(`💦 '${p.name}' 오늘 물교체 완료!`);
+                        openQuickWaterModal(p.id, 'water_change');
                     });
                 }
 
@@ -4036,14 +4555,6 @@
                 document.getElementById('btn-detail-cal-next').addEventListener('click', () => {
                     detailCalMonth++;
                     if (detailCalMonth > 11) { detailCalMonth = 0; detailCalYear++; }
-                    renderPlantDetailCalendar(p, stats);
-                });
-
-                document.getElementById('btn-detail-cal-today').addEventListener('click', () => {
-                    const t = new Date();
-                    detailCalYear = t.getFullYear();
-                    detailCalMonth = t.getMonth();
-                    detailCalSelectedDate = getTodayStr();
                     renderPlantDetailCalendar(p, stats);
                 });
 
@@ -4086,7 +4597,518 @@
             }
 
             // =========================================================
-            // 스마트폰 기본 캘린더(.ics) 물주기 알람 내보내기 (수경재배 물주기 알람 제외)
+            // 엑셀(.xlsx, .xls, .csv) 지능형 파싱 및 자동 등록 엔진
+            // =========================================================
+            function parseExcelDateCell(rawVal) {
+                if (rawVal === null || rawVal === undefined || rawVal === '') return '';
+                if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+                    const y = rawVal.getFullYear();
+                    const m = String(rawVal.getMonth() + 1).padStart(2, '0');
+                    const d = String(rawVal.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${d}`;
+                }
+                if (typeof rawVal === 'number' && rawVal > 20000 && rawVal < 80000) {
+                    const utcDays = Math.floor(rawVal - 25569);
+                    const dt = new Date(utcDays * 86400 * 1000);
+                    if (!isNaN(dt.getTime())) {
+                        const y = dt.getUTCFullYear();
+                        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+                        const d = String(dt.getUTCDate()).padStart(2, '0');
+                        return `${y}-${m}-${d}`;
+                    }
+                }
+                const str = String(rawVal).trim();
+                const m1 = str.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+                if (m1) {
+                    return `${m1[1]}-${m1[2].padStart(2, '0')}-${m1[3].padStart(2, '0')}`;
+                }
+                const m2 = str.match(/^(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+                if (m2) {
+                    return `20${m2[1]}-${m2[2].padStart(2, '0')}-${m2[3].padStart(2, '0')}`;
+                }
+                const m3 = str.match(/^(\d{1,2})[.\-\/](\d{1,2})$/);
+                if (m3) {
+                    const y = new Date().getFullYear();
+                    return `${y}-${m3[1].padStart(2, '0')}-${m3[2].padStart(2, '0')}`;
+                }
+                return '';
+            }
+
+            function parsePositiveNumber(rawVal, fallback = null) {
+                if (rawVal === null || rawVal === undefined || rawVal === '') return fallback;
+                const num = Number(String(rawVal).replace(/[^\d.\-]/g, ''));
+                if (!isNaN(num) && num >= 0) return Math.round(num);
+                return fallback;
+            }
+
+            function isTruthyCheck(rawVal) {
+                if (rawVal === true || rawVal === 1) return true;
+                const s = String(rawVal || '').trim().toLowerCase();
+                if (!s) return false;
+                return ['o', 'y', 'yes', 'true', '1', '✓', '✔', 'v', '완료', '함', '예', '물줌', '물주기', '분갈이', '영양제', '복토', '수경', '수경재배', '보관', '보관됨'].includes(s);
+            }
+
+            function classifyActionFromText(rawActionText) {
+                const s = String(rawActionText || '').trim().toLowerCase();
+                if (!s) return null;
+                if (s.includes('물교체') || s.includes('물갈이')) return 'water_change';
+                if (s.includes('물') || s.includes('관수') || s.includes('저면')) return 'water';
+                if (s.includes('분갈이')) return 'repot';
+                if (s.includes('복토')) return 'topdress';
+                if (s.includes('영양제') || s.includes('비료') || s.includes('액비') || s.includes('알비')) return 'fertilizer';
+                if (s.includes('신엽') && s.includes('시작')) return 'new_leaf_start';
+                if (s.includes('신엽') || s.includes('새잎') || s.includes('개엽')) return 'new_leaf';
+                if (s.includes('새순')) return 'sprout';
+                if (s.includes('하엽') && s.includes('시작')) return 'drop_leaf_start';
+                if (s.includes('하엽')) return 'drop_leaf';
+                if (s.includes('병충해') || s.includes('방제') || s.includes('응애') || s.includes('총채') || s.includes('살충')) return 'pest';
+                if (s.includes('이동')) return 'move';
+                return 'note';
+            }
+
+            function fallbackParseCSVRows(text) {
+                const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim().length > 0);
+                return lines.map(line => {
+                    const cells = [];
+                    let cur = '';
+                    let inQuotes = false;
+                    for (let i = 0; i < line.length; i++) {
+                        const ch = line[i];
+                        if (ch === '"') {
+                            if (inQuotes && line[i + 1] === '"') {
+                                cur += '"';
+                                i++;
+                            } else {
+                                inQuotes = !inQuotes;
+                            }
+                        } else if (ch === ',' && !inQuotes) {
+                            cells.push(cur.trim());
+                            cur = '';
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    cells.push(cur.trim());
+                    return cells;
+                });
+            }
+
+            function analyzeExcelRows(rows) {
+                if (!Array.isArray(rows) || rows.length < 2) {
+                    return { mode: 'empty', plants: [], totalLogs: 0 };
+                }
+
+                let headerRowIdx = 0;
+                const headerKeywords = ['식물', '이름', '품종', '장소', '위치', '날짜', '일자', '물', '잎', '메모', '분갈이', '입양'];
+                let bestScore = -1;
+                for (let r = 0; r < Math.min(5, rows.length); r++) {
+                    const rowStr = (rows[r] || []).map(c => String(c || '').trim()).join(' ');
+                    let score = 0;
+                    headerKeywords.forEach(kw => { if (rowStr.includes(kw)) score++; });
+                    if (score > bestScore) {
+                        bestScore = score;
+                        headerRowIdx = r;
+                    }
+                }
+
+                const rawHeaders = (rows[headerRowIdx] || []).map(h => String(h || '').trim());
+                const normHeaders = rawHeaders.map(h => h.toLowerCase().replace(/\s+/g, ''));
+
+                function findColIdx(patterns) {
+                    for (const pat of patterns) {
+                        const exact = normHeaders.findIndex(h => h === pat);
+                        if (exact !== -1) return exact;
+                    }
+                    for (const pat of patterns) {
+                        const partial = normHeaders.findIndex(h => h.includes(pat));
+                        if (partial !== -1) return partial;
+                    }
+                    return -1;
+                }
+
+                const colName = findColIdx(['식물이름', '식물명', '개체명', '이름', 'name', 'plant']);
+                const colSpecies = findColIdx(['품종명', '품종', '학명', '종류', 'species', 'cultivar']);
+                const colHydro = findColIdx(['재배방식', '수경여부', '수경재배', '수경']);
+                const colLocation = findColIdx(['현재장소', '배치장소', '장소', '위치', 'location']);
+                const colAdopted = findColIdx(['입양일', '들인날', '구매일', '입양']);
+                const colLeaves = findColIdx(['현재잎수', '잎수', '잎장수', '잎개수', '잎']);
+                const colInterval = findColIdx(['물주기/물교체주기(일)', '물주기(일)', '물주기', '관수주기', '주기']);
+                const colLastWater = findColIdx(['마지막물/교체일', '마지막물준날', '마지막물주기', '최근물준날', '최근관수일', '물준날']);
+                const colSoil = findColIdx(['흙배합/배지', '흙배합', '배지', '용토', '흙']);
+                const colSpecialNote = findColIdx(['특이사항메모', '특이사항', '비고', '상세메모', '메모', 'note']);
+                const colParent = findColIdx(['모체id(부모)', '모체id', '모체', '부모개체', '부모']);
+                const colArchive = findColIdx(['보관여부', '보관함', '보관']);
+                const colRepotDate = findColIdx(['최근분갈이일', '분갈이일', '분갈이날짜']);
+                const colTopdressDate = findColIdx(['최근복토일', '복토일']);
+                const colFertDate = findColIdx(['최근비료일', '비료일', '영양제일']);
+
+                const colLogDate = findColIdx(['날짜', '기록일', '일자', 'date']);
+                const colLogAction = findColIdx(['행동', '관리내용', '관리항목', '활동', '기록유형', '구분', 'action', 'type']);
+                const colWaterCheck = findColIdx(['물주기체크', '관수', '물']);
+                const colRepotCheck = findColIdx(['분갈이']);
+                const colFertCheck = findColIdx(['영양제', '비료']);
+                const colTopdressCheck = findColIdx(['복토']);
+
+                const dataRows = rows.slice(headerRowIdx + 1).filter(r => Array.isArray(r) && r.some(c => String(c || '').trim() !== ''));
+                const targetNameCol = colName !== -1 ? colName : 0;
+
+                const seenNames = new Set();
+                let duplicateNameCount = 0;
+                dataRows.forEach(r => {
+                    const nm = String(r[targetNameCol] || '').trim();
+                    if (nm) {
+                        if (seenNames.has(nm)) duplicateNameCount++;
+                        seenNames.add(nm);
+                    }
+                });
+
+                const isJournalMode = colLogDate !== -1 && (duplicateNameCount > 0 || colLogAction !== -1);
+                const today = getTodayStr();
+
+                if (isJournalMode) {
+                    const plantMap = new Map();
+                    let totalLogs = 0;
+
+                    dataRows.forEach((r, idx) => {
+                        const rawName = String(r[targetNameCol] || '').trim();
+                        if (!rawName) return;
+
+                        if (!plantMap.has(rawName)) {
+                            const species = colSpecies !== -1 ? String(r[colSpecies] || '').trim() : '';
+                            const location = colLocation !== -1 ? String(r[colLocation] || '').trim() : '';
+                            const soilMix = colSoil !== -1 ? String(r[colSoil] || '').trim() : '';
+                            const adoptedDate = colAdopted !== -1 ? parseExcelDateCell(r[colAdopted]) : '';
+                            const leavesVal = colLeaves !== -1 ? parsePositiveNumber(r[colLeaves], 5) : 5;
+                            const intervalVal = colInterval !== -1 ? parsePositiveNumber(r[colInterval], 7) : 7;
+                            const hydroStr = colHydro !== -1 ? String(r[colHydro] || '').trim() : '';
+                            const isHydro = hydroStr.includes('수경') || isTruthyCheck(hydroStr);
+
+                            plantMap.set(rawName, normalizePlant({
+                                id: 'excel_' + idx + '_' + generateId(),
+                                name: rawName,
+                                species,
+                                isHydro,
+                                baseLeaves: leavesVal !== null ? leavesVal : 5,
+                                defaultInterval: intervalVal || 7,
+                                hydroInterval: intervalVal || 7,
+                                adoptedDate,
+                                location: location === '미지정' ? '' : location,
+                                soilMix,
+                                logs: []
+                            }, idx));
+                        }
+
+                        const pObj = plantMap.get(rawName);
+                        if (colLocation !== -1 && r[colLocation]) {
+                            const locVal = String(r[colLocation]).trim();
+                            if (locVal && locVal !== '미지정') pObj.location = locVal;
+                        }
+                        if (colSpecies !== -1 && r[colSpecies] && !pObj.species) {
+                            pObj.species = String(r[colSpecies]).trim();
+                        }
+
+                        const logDate = parseExcelDateCell(r[colLogDate]) || today;
+                        const noteStr = colSpecialNote !== -1 ? String(r[colSpecialNote] || '').trim() : '';
+                        let addedAnyLog = false;
+
+                        if (colLogAction !== -1 && r[colLogAction]) {
+                            const actText = String(r[colLogAction]).trim();
+                            const actType = classifyActionFromText(actText);
+                            if (actType) {
+                                pObj.logs.push({
+                                    id: generateId(),
+                                    type: actType,
+                                    date: logDate,
+                                    note: noteStr || (actType === 'note' ? actText : ''),
+                                    photo: '',
+                                    fromLoc: '',
+                                    toLoc: ''
+                                });
+                                totalLogs++;
+                                addedAnyLog = true;
+                            }
+                        }
+
+                        if (!addedAnyLog && colWaterCheck !== -1 && colWaterCheck !== colInterval && isTruthyCheck(r[colWaterCheck])) {
+                            pObj.logs.push({ id: generateId(), type: pObj.isHydro ? 'water_change' : 'water', date: logDate, note: noteStr, photo: '', fromLoc: '', toLoc: '' });
+                            totalLogs++;
+                            addedAnyLog = true;
+                        }
+                        if (colRepotCheck !== -1 && colRepotCheck !== colRepotDate && isTruthyCheck(r[colRepotCheck])) {
+                            pObj.logs.push({ id: generateId(), type: 'repot', date: logDate, note: noteStr, photo: '', fromLoc: '', toLoc: '' });
+                            totalLogs++;
+                            addedAnyLog = true;
+                        }
+                        if (colFertCheck !== -1 && colFertCheck !== colFertDate && isTruthyCheck(r[colFertCheck])) {
+                            pObj.logs.push({ id: generateId(), type: 'fertilizer', date: logDate, note: noteStr, photo: '', fromLoc: '', toLoc: '' });
+                            totalLogs++;
+                            addedAnyLog = true;
+                        }
+                        if (colTopdressCheck !== -1 && colTopdressCheck !== colTopdressDate && isTruthyCheck(r[colTopdressCheck])) {
+                            pObj.logs.push({ id: generateId(), type: 'topdress', date: logDate, note: noteStr, photo: '', fromLoc: '', toLoc: '' });
+                            totalLogs++;
+                            addedAnyLog = true;
+                        }
+
+                        if (!addedAnyLog && noteStr) {
+                            const inferred = classifyActionFromText(noteStr) || 'note';
+                            pObj.logs.push({ id: generateId(), type: inferred, date: logDate, note: noteStr, photo: '', fromLoc: '', toLoc: '' });
+                            totalLogs++;
+                        }
+                    });
+
+                    const resultPlants = Array.from(plantMap.values()).map(p => {
+                        p.logs.sort((a, b) => a.date.localeCompare(b.date));
+                        return p;
+                    });
+
+                    return { mode: 'journal', plants: resultPlants, totalLogs };
+                }
+
+                const resultPlants = [];
+                let totalLogs = 0;
+
+                dataRows.forEach((r, idx) => {
+                    const rawName = String(r[targetNameCol] || '').trim();
+                    if (!rawName) return;
+
+                    const species = colSpecies !== -1 ? String(r[colSpecies] || '').trim() : '';
+                    const hydroStr = colHydro !== -1 ? String(r[colHydro] || '').trim() : '';
+                    const isHydro = hydroStr.includes('수경') || isTruthyCheck(hydroStr);
+                    const locationRaw = colLocation !== -1 ? String(r[colLocation] || '').trim() : '';
+                    const location = locationRaw === '미지정' ? '' : locationRaw;
+                    const archiveStr = colArchive !== -1 ? String(r[colArchive] || '').trim() : '';
+                    const isArchived = archiveStr.includes('보관') || isTruthyCheck(archiveStr);
+                    const soilMix = colSoil !== -1 ? String(r[colSoil] || '').trim() : '';
+                    const specialNote = colSpecialNote !== -1 ? String(r[colSpecialNote] || '').trim() : '';
+                    const adoptedDate = colAdopted !== -1 ? parseExcelDateCell(r[colAdopted]) : '';
+                    const leavesVal = colLeaves !== -1 ? parsePositiveNumber(r[colLeaves], 5) : 5;
+                    const intervalVal = colInterval !== -1 ? parsePositiveNumber(r[colInterval], 7) : 7;
+                    const lastWaterVal = colLastWater !== -1 ? parseExcelDateCell(r[colLastWater]) : '';
+                    const repotDateVal = colRepotDate !== -1 ? parseExcelDateCell(r[colRepotDate]) : '';
+                    const topdressDateVal = colTopdressDate !== -1 ? parseExcelDateCell(r[colTopdressDate]) : '';
+                    const fertDateVal = colFertDate !== -1 ? parseExcelDateCell(r[colFertDate]) : '';
+                    const parentRaw = colParent !== -1 ? String(r[colParent] || '').trim() : '';
+
+                    const logs = [];
+                    if (lastWaterVal) {
+                        logs.push({
+                            id: generateId(),
+                            type: isHydro ? 'water_change' : 'water',
+                            date: lastWaterVal,
+                            note: '엑셀에서 불러온 마지막 물주기 기록',
+                            photo: '',
+                            fromLoc: '',
+                            toLoc: ''
+                        });
+                    }
+                    if (repotDateVal) {
+                        logs.push({ id: generateId(), type: 'repot', date: repotDateVal, note: '엑셀에서 불러온 분갈이 기록', photo: '', fromLoc: '', toLoc: '' });
+                    }
+                    if (topdressDateVal) {
+                        logs.push({ id: generateId(), type: 'topdress', date: topdressDateVal, note: '엑셀에서 불러온 복토 기록', photo: '', fromLoc: '', toLoc: '' });
+                    }
+                    if (fertDateVal) {
+                        logs.push({ id: generateId(), type: 'fertilizer', date: fertDateVal, note: '엑셀에서 불러온 영양제 기록', photo: '', fromLoc: '', toLoc: '' });
+                    }
+
+                    totalLogs += logs.length;
+
+                    const normalized = normalizePlant({
+                        id: 'excel_' + idx + '_' + generateId(),
+                        name: rawName,
+                        species,
+                        isHydro,
+                        baseLeaves: leavesVal !== null ? leavesVal : 5,
+                        defaultInterval: intervalVal || 7,
+                        hydroInterval: intervalVal || 7,
+                        adoptedDate,
+                        initialLastWatered: lastWaterVal || today,
+                        initialLastHydroChange: lastWaterVal || today,
+                        location,
+                        soilMix,
+                        specialNote,
+                        isArchived,
+                        parentNameBackup: (parentRaw && !parentRaw.startsWith('-')) ? parentRaw : '',
+                        logs
+                    }, idx);
+
+                    resultPlants.push(normalized);
+                });
+
+                resultPlants.forEach(p => {
+                    if (p.parentNameBackup) {
+                        const foundParent = resultPlants.find(cand => cand.id !== p.id && cand.name === p.parentNameBackup);
+                        if (foundParent) {
+                            p.parentId = foundParent.id;
+                        }
+                    }
+                });
+
+                return { mode: 'catalog', plants: resultPlants, totalLogs };
+            }
+
+            function renderExcelSheetPreview(sheetName) {
+                if (!loadedWorkbook) return;
+                let rows = [];
+                if (loadedWorkbook._csvRows) {
+                    rows = loadedWorkbook._csvRows;
+                } else if (window.XLSX && loadedWorkbook.Sheets && loadedWorkbook.Sheets[sheetName]) {
+                    rows = window.XLSX.utils.sheet_to_json(loadedWorkbook.Sheets[sheetName], { header: 1, defval: '' });
+                }
+
+                parsedExcelResult = analyzeExcelRows(rows);
+                const summaryEl = document.getElementById('excel-parse-summary');
+                const tbody = document.getElementById('excel-preview-tbody');
+                tbody.innerHTML = '';
+
+                if (!parsedExcelResult || parsedExcelResult.plants.length === 0) {
+                    summaryEl.innerHTML = `⚠️ 선택한 시트에서 유효한 식물 데이터를 찾지 못했습니다.<br>첫 번째 행에 <strong>식물이름, 품종, 장소, 잎수, 물주기, 날짜</strong> 등의 열 제목이 포함되어 있는지 확인해 주세요.`;
+                    return;
+                }
+
+                const modeLabel = parsedExcelResult.mode === 'journal'
+                    ? '📅 날짜별 식물일지(이력형) 시트로 자동 인식됨'
+                    : '🪴 개체 요약형(목록형) 시트로 자동 인식됨';
+
+                summaryEl.innerHTML = `
+                    <strong>${modeLabel}</strong><br>
+                    총 <strong>${parsedExcelResult.plants.length}종</strong>의 식물과 <strong>${parsedExcelResult.totalLogs}건</strong>의 관리 기록이 추출되었습니다.
+                `;
+
+                parsedExcelResult.plants.slice(0, 30).forEach(p => {
+                    const tr = document.createElement('tr');
+                    const cycleText = p.isHydro ? `수경 ${p.hydroInterval}일` : `${p.defaultInterval}일`;
+                    tr.innerHTML = `
+                        <td><strong>${escapeHtml(p.name)}</strong></td>
+                        <td>${escapeHtml(p.species || '-')}</td>
+                        <td>${escapeHtml(p.location || '미지정')}</td>
+                        <td>${p.baseLeaves}장</td>
+                        <td>${cycleText}</td>
+                        <td>${p.logs.length}건</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function handleExcelFileUpload(file) {
+                if (!file) return;
+                const fileName = file.name.toLowerCase();
+
+                if (fileName.endsWith('.csv') && !window.XLSX) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const csvRows = fallbackParseCSVRows(evt.target.result);
+                        loadedWorkbook = { SheetNames: ['CSV 데이터'], _csvRows: csvRows };
+                        const sel = document.getElementById('excel-sheet-select');
+                        sel.innerHTML = '<option value="CSV 데이터">CSV 데이터</option>';
+                        renderExcelSheetPreview('CSV 데이터');
+                        openModal('modal-excel-import');
+                    };
+                    reader.readAsText(file, 'utf-8');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    try {
+                        if (!window.XLSX) {
+                            showToast('⚠️ 엑셀 파싱 라이브러리를 불러오지 못했습니다. CSV 형식으로 저장 후 불러와 주세요.');
+                            return;
+                        }
+                        const data = new Uint8Array(evt.target.result);
+                        const wb = window.XLSX.read(data, { type: 'array', cellDates: true });
+                        loadedWorkbook = wb;
+
+                        const sel = document.getElementById('excel-sheet-select');
+                        sel.innerHTML = '';
+                        wb.SheetNames.forEach(sName => {
+                            const opt = document.createElement('option');
+                            opt.value = sName;
+                            opt.textContent = sName;
+                            sel.appendChild(opt);
+                        });
+
+                        renderExcelSheetPreview(wb.SheetNames[0]);
+                        openModal('modal-excel-import');
+                    } catch (err) {
+                        showToast('⚠️ 엑셀 파일을 읽는 중 오류가 발생했습니다. 파일 형식을 확인해 주세요.');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            function executeExcelImport(replaceAll = false) {
+                if (!parsedExcelResult || !Array.isArray(parsedExcelResult.plants) || parsedExcelResult.plants.length === 0) {
+                    showToast('등록할 식물 데이터가 없습니다.');
+                    return;
+                }
+
+                const importedPlants = parsedExcelResult.plants;
+                let addedCount = 0;
+                let mergedCount = 0;
+
+                if (replaceAll) {
+                    plants = importedPlants.map((p, i) => normalizePlant(p, i));
+                    addedCount = plants.length;
+                } else {
+                    importedPlants.forEach(imp => {
+                        const existing = plants.find(p => p.name.trim() === imp.name.trim());
+                        if (existing) {
+                            if (!existing.species && imp.species) existing.species = imp.species;
+                            if (!existing.location && imp.location) existing.location = imp.location;
+                            if (!existing.soilMix && imp.soilMix) existing.soilMix = imp.soilMix;
+                            if (imp.specialNote && !existing.specialNote.includes(imp.specialNote)) {
+                                existing.specialNote = existing.specialNote
+                                    ? `${existing.specialNote} / ${imp.specialNote}`
+                                    : imp.specialNote;
+                            }
+                            if (!existing.adoptedDate && imp.adoptedDate) existing.adoptedDate = imp.adoptedDate;
+
+                            imp.logs.forEach(newL => {
+                                const isDup = existing.logs.some(oldL => oldL.type === newL.type && oldL.date === newL.date && oldL.note === newL.note);
+                                if (!isDup) {
+                                    existing.logs.push({ ...newL, id: generateId() });
+                                }
+                            });
+                            existing.logs.sort((a, b) => a.date.localeCompare(b.date));
+                            mergedCount++;
+                        } else {
+                            const cloned = normalizePlant({ ...imp, id: generateId() });
+                            plants.unshift(cloned);
+                            addedCount++;
+                        }
+                    });
+                }
+
+                plants.forEach(p => {
+                    if (p.location && p.location !== '미지정' && !customLocations.includes(p.location)) {
+                        customLocations.push(p.location);
+                    }
+                });
+
+                plants.forEach(p => {
+                    if (!p.parentId && p.parentNameBackup) {
+                        const parentObj = plants.find(cand => cand.id !== p.id && cand.name === p.parentNameBackup);
+                        if (parentObj) p.parentId = parentObj.id;
+                    }
+                });
+
+                saveState(true);
+                syncLocationUIs();
+                renderPlantList();
+                if (activeTab === 'calendar') renderCalendar();
+                closeModal('modal-excel-import');
+
+                if (replaceAll) {
+                    showToast(`📊 엑셀 데이터 ${addedCount}종으로 새로 등록되었습니다!`);
+                } else {
+                    showToast(`📊 신규 ${addedCount}종 추가, 기존 ${mergedCount}종 병합 완료!`);
+                }
+            }
+
+            // =========================================================
+            // 스마트폰 기본 캘린더(.ics) 물주기 알람 내보내기
             // =========================================================
             function exportICS() {
                 const activePlants = plants.filter(p => !p.isArchived && !p.isHydro);
@@ -4171,9 +5193,10 @@
 
                 const exportObj = {
                     app: 'CompanionPlantManager',
-                    version: 6,
+                    version: 7,
                     exportedAt: now.toISOString(),
                     customLocations: customLocations,
+                    quickWaterTags: quickWaterTags,
                     plants: plants
                 };
                 triggerFileDownload(
@@ -4197,6 +5220,9 @@
                                 parsed.customLocations.forEach(loc => {
                                     if (loc && !customLocations.includes(loc)) customLocations.push(loc);
                                 });
+                            }
+                            if (Array.isArray(parsed.quickWaterTags) && parsed.quickWaterTags.length > 0) {
+                                quickWaterTags = normalizeQuickTags(parsed.quickWaterTags);
                             }
                         } else {
                             throw new Error('Invalid format');
@@ -4266,7 +5292,7 @@
                 showToast('📊 엑셀(CSV) 파일이 저장되었습니다!');
             }
 
-            function setupPhotoHandlers(fileInputId, pasteZoneId, previewWrapId, previewImgId, btnLabelId, removeBtnId, isPlantPhoto) {
+            function setupPhotoHandlers(fileInputId, pasteZoneId, previewWrapId, previewImgId, btnLabelId, removeBtnId, photoTargetType) {
                 const fileInput = document.getElementById(fileInputId);
                 const pasteZone = document.getElementById(pasteZoneId);
                 const wrap = document.getElementById(previewWrapId);
@@ -4277,8 +5303,10 @@
                 async function applyBlob(blob) {
                     try {
                         const compressed = await compressImageBlob(blob);
-                        if (isPlantPhoto) draftPlantPhoto = compressed;
+                        if (photoTargetType === 'plant') draftPlantPhoto = compressed;
+                        else if (photoTargetType === 'quickWater') draftQuickWaterPhoto = compressed;
                         else draftLogPhoto = compressed;
+
                         img.src = compressed;
                         wrap.classList.remove('hidden');
                         label.textContent = '📷 사진 첨부 완료 (변경 가능)';
@@ -4313,8 +5341,10 @@
                 });
 
                 removeBtn.addEventListener('click', () => {
-                    if (isPlantPhoto) draftPlantPhoto = '';
+                    if (photoTargetType === 'plant') draftPlantPhoto = '';
+                    else if (photoTargetType === 'quickWater') draftQuickWaterPhoto = '';
                     else draftLogPhoto = '';
+
                     img.src = '';
                     wrap.classList.add('hidden');
                     label.textContent = '📷 사진 선택';
@@ -4331,6 +5361,177 @@
                     e.target.value = '';
                 });
                 document.getElementById('btn-quick-export-csv').addEventListener('click', exportCSV);
+
+                // 엑셀 불러오기 이벤트 바인딩
+                document.getElementById('input-import-excel').addEventListener('change', e => {
+                    if (e.target.files && e.target.files[0]) {
+                        handleExcelFileUpload(e.target.files[0]);
+                    }
+                    e.target.value = '';
+                });
+
+                document.getElementById('excel-sheet-select').addEventListener('change', e => {
+                    renderExcelSheetPreview(e.target.value);
+                });
+
+                document.getElementById('btn-excel-merge-import').addEventListener('click', () => {
+                    executeExcelImport(false);
+                });
+
+                document.getElementById('btn-excel-replace-import').addEventListener('click', () => {
+                    openConfirm(
+                        '기존 목록 교체 확인',
+                        '기존에 등록된 모든 식물 목록을 지우고 방금 불러온 엑셀 데이터로 교체할까요?',
+                        () => executeExcelImport(true),
+                        '교체 등록'
+                    );
+                });
+
+                // 오늘 물주기 / 오늘 물교체 상세 메모 모달 & 퀵 태그칩 편집 이벤트 바인딩
+                document.getElementById('quick-water-tag-chips').addEventListener('click', e => {
+                    const chip = e.target.closest('.quick-tag-chip');
+                    if (!chip) return;
+                    const tagText = chip.dataset.tag;
+                    const noteInput = document.getElementById('quick-water-note');
+                    const isActive = chip.classList.toggle('active');
+
+                    let parts = noteInput.value.split(',').map(s => s.trim()).filter(Boolean);
+                    if (isActive) {
+                        if (!parts.includes(tagText)) parts.push(tagText);
+                    } else {
+                        parts = parts.filter(s => s !== tagText);
+                    }
+                    noteInput.value = parts.join(', ');
+                });
+
+                document.getElementById('quick-water-note').addEventListener('input', () => {
+                    renderQuickWaterTagChips();
+                });
+
+                document.getElementById('btn-toggle-tag-editor').addEventListener('click', () => {
+                    isQuickTagEditorOpen = !isQuickTagEditorOpen;
+                    const panel = document.getElementById('quick-tag-editor-panel');
+                    const btn = document.getElementById('btn-toggle-tag-editor');
+                    panel.classList.toggle('hidden', !isQuickTagEditorOpen);
+                    btn.textContent = isQuickTagEditorOpen ? '✅ 편집 완료' : '✏️ 태그 편집';
+                    if (isQuickTagEditorOpen) {
+                        renderQuickTagEditorList();
+                    }
+                });
+
+                document.getElementById('btn-add-quick-tag').addEventListener('click', () => {
+                    const emojiIn = document.getElementById('new-quick-tag-emoji');
+                    const labelIn = document.getElementById('new-quick-tag-label');
+                    const labelVal = labelIn.value.trim();
+                    const emojiVal = emojiIn.value.trim() || '🏷️';
+                    if (!labelVal) {
+                        showToast('새 태그 이름을 입력해 주세요.');
+                        labelIn.focus();
+                        return;
+                    }
+                    if (quickWaterTags.some(t => t.label === labelVal)) {
+                        showToast('이미 같은 이름의 태그가 있습니다.');
+                        return;
+                    }
+                    quickWaterTags.push({
+                        id: 'qt_' + generateId(),
+                        emoji: emojiVal,
+                        label: labelVal
+                    });
+                    emojiIn.value = '';
+                    labelIn.value = '';
+                    saveState(true);
+                    renderQuickWaterTagChips();
+                    renderQuickTagEditorList();
+                    showToast(`'${emojiVal} ${labelVal}' 태그가 추가되었습니다.`);
+                });
+
+                document.getElementById('btn-reset-quick-tags').addEventListener('click', () => {
+                    quickWaterTags = DEFAULT_QUICK_TAGS.map(t => ({ ...t }));
+                    saveState(true);
+                    renderQuickWaterTagChips();
+                    renderQuickTagEditorList();
+                    showToast('기본 관리 태그 7종으로 복원되었습니다.');
+                });
+
+                document.getElementById('quick-tag-editor-list').addEventListener('input', e => {
+                    const emojiTargetId = e.target.dataset.tagEditEmoji;
+                    if (emojiTargetId) {
+                        const t = quickWaterTags.find(item => item.id === emojiTargetId);
+                        if (t) {
+                            t.emoji = e.target.value.trim();
+                            saveState(true);
+                            renderQuickWaterTagChips();
+                        }
+                        return;
+                    }
+                    const labelTargetId = e.target.dataset.tagEditLabel;
+                    if (labelTargetId) {
+                        const t = quickWaterTags.find(item => item.id === labelTargetId);
+                        const nextLabel = e.target.value.trim();
+                        if (t && nextLabel) {
+                            t.label = nextLabel;
+                            saveState(true);
+                            renderQuickWaterTagChips();
+                        }
+                    }
+                });
+
+                document.getElementById('quick-tag-editor-list').addEventListener('click', e => {
+                    const upBtn = e.target.closest('[data-tag-move-up]');
+                    if (upBtn) {
+                        const idx = Number(upBtn.dataset.tagMoveUp);
+                        if (idx > 0) {
+                            const temp = quickWaterTags[idx - 1];
+                            quickWaterTags[idx - 1] = quickWaterTags[idx];
+                            quickWaterTags[idx] = temp;
+                            saveState(true);
+                            renderQuickWaterTagChips();
+                            renderQuickTagEditorList();
+                        }
+                        return;
+                    }
+
+                    const downBtn = e.target.closest('[data-tag-move-down]');
+                    if (downBtn) {
+                        const idx = Number(downBtn.dataset.tagMoveDown);
+                        if (idx < quickWaterTags.length - 1) {
+                            const temp = quickWaterTags[idx + 1];
+                            quickWaterTags[idx + 1] = quickWaterTags[idx];
+                            quickWaterTags[idx] = temp;
+                            saveState(true);
+                            renderQuickWaterTagChips();
+                            renderQuickTagEditorList();
+                        }
+                        return;
+                    }
+
+                    const delBtn = e.target.closest('[data-tag-del]');
+                    if (delBtn) {
+                        const delId = delBtn.dataset.tagDel;
+                        quickWaterTags = quickWaterTags.filter(t => t.id !== delId);
+                        saveState(true);
+                        renderQuickWaterTagChips();
+                        renderQuickTagEditorList();
+                        showToast('관리 태그가 삭제되었습니다.');
+                    }
+                });
+
+                document.getElementById('btn-quick-water-instant').addEventListener('click', () => {
+                    const plantId = document.getElementById('quick-water-plant-id').value;
+                    const logType = document.getElementById('quick-water-log-type').value || 'water';
+                    const dateStr = document.getElementById('quick-water-date').value || getTodayStr();
+                    commitQuickWaterRecord(plantId, logType, dateStr, '', draftQuickWaterPhoto);
+                });
+
+                document.getElementById('form-quick-water').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const plantId = document.getElementById('quick-water-plant-id').value;
+                    const logType = document.getElementById('quick-water-log-type').value || 'water';
+                    const dateStr = document.getElementById('quick-water-date').value || getTodayStr();
+                    const noteStr = document.getElementById('quick-water-note').value;
+                    commitQuickWaterRecord(plantId, logType, dateStr, noteStr, draftQuickWaterPhoto);
+                });
 
                 document.getElementById('plant-is-hydro').addEventListener('change', e => {
                     toggleHydroFormFields(e.target.checked);
@@ -4484,9 +5685,9 @@
                     if (editId) {
                         const p = plants.find(item => item.id === editId);
                         if (p) {
-                            // 타임라인 기록으로 인한 잎 증감분을 빼서 기준값 역산 (0장도 입력 가능하도록 음수 허용)
-                            const logLeafDelta = p.logs.reduce((acc, l) => acc + (l.type === 'new_leaf' ? 1 : (l.type === 'drop_leaf' ? -1 : 0)), 0);
-                            p.baseLeaves = targetLeaves - logLeafDelta;
+                            const prevStats = computePlantStats(p);
+                            const leafDelta = targetLeaves - prevStats.currentLeaves;
+                            p.baseLeaves = Math.max(0, Number(p.baseLeaves) + leafDelta);
                             p.parentId = parentId;
                             p.parentNameBackup = parentNameBackup;
                             p.name = name;
@@ -4495,20 +5696,32 @@
                             p.defaultInterval = interval;
                             p.hydroInterval = hydroInterval;
                             p.adoptedDate = adoptedDate;
-                            p.initialLastWatered = lastWatered;
-                            p.initialLastHydroChange = lastHydroChange;
                             p.location = selectedPlantLoc;
                             p.soilMix = soilMix;
                             p.specialNote = specialNote;
                             p.isArchived = isArchived;
                             p.photo = draftPlantPhoto;
+
+                            if (isHydro) {
+                                if (lastHydroChange !== prevStats.lastHydroChangeDate) {
+                                    p.logs.push({ id: generateId(), type: 'water_change', date: lastHydroChange, note: '수경 물교체 일자 수정 반영' });
+                                    p.logs.sort((a, b) => a.date.localeCompare(b.date));
+                                }
+                            } else {
+                                if (lastWatered !== prevStats.lastWaterDate) {
+                                    p.logs.push({ id: generateId(), type: 'water', date: lastWatered, note: '물 준 날짜 수정 반영' });
+                                    p.logs.sort((a, b) => a.date.localeCompare(b.date));
+                                }
+                            }
                             showToast(`'${name}' 정보가 수정되었습니다.`);
                         }
                     } else {
-                        const initLogs = isHydro
-                            ? (lastHydroChange ? [{ id: generateId(), type: 'water_change', date: lastHydroChange, note: '첫 수경 물교체 기록' }] : [])
-                            : (lastWatered ? [{ id: generateId(), type: 'water', date: lastWatered, note: '첫 물주기 기록' }] : []);
-
+                        const initialLogs = [];
+                        if (isHydro && lastHydroChange) {
+                            initialLogs.push({ id: generateId(), type: 'water_change', date: lastHydroChange, note: '첫 수경 물교체 기록' });
+                        } else if (!isHydro && lastWatered) {
+                            initialLogs.push({ id: generateId(), type: 'water', date: lastWatered, note: '첫 물주기 기록' });
+                        }
                         const newPlant = normalizePlant({
                             id: generateId(),
                             parentId,
@@ -4527,10 +5740,11 @@
                             specialNote,
                             isArchived,
                             photo: draftPlantPhoto,
-                            logs: initLogs
+                            logs: initialLogs
                         });
                         plants.unshift(newPlant);
-                        showToast(`${isHydro ? '💦' : '🌱'} '${name}' 식물이 등록되었습니다!`);
+                        const genNum = getPlantLineage(newPlant).generation;
+                        showToast(`🌱 '${name}' (${genNum}세대) 등록이 완료되었습니다!`);
                     }
 
                     saveState(true);
@@ -4538,16 +5752,13 @@
                     renderPlantList();
                     if (activeTab === 'calendar') renderCalendar();
                     closeModal('modal-plant');
-                    if (editId && !document.getElementById('modal-detail').classList.contains('hidden') && detailPlantId === editId) {
-                        openDetailModal(editId, true);
-                    }
                 });
 
-                document.querySelectorAll('#log-type-grid .log-type-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        selectedLogType = btn.dataset.type;
-                        updateLogTypeUI();
-                    });
+                document.getElementById('log-type-grid').addEventListener('click', e => {
+                    const btn = e.target.closest('.log-type-btn');
+                    if (!btn) return;
+                    selectedLogType = btn.dataset.type;
+                    updateLogTypeUI();
                 });
 
                 document.getElementById('btn-add-loc-in-log').addEventListener('click', () => {
@@ -4566,23 +5777,21 @@
                     const p = plants.find(item => item.id === plantId);
                     if (!p) return;
 
-                    const date = document.getElementById('log-date').value || getTodayStr();
+                    const logDate = document.getElementById('log-date').value || getTodayStr();
                     const note = document.getElementById('log-note').value.trim();
 
                     const newLog = {
                         id: generateId(),
                         type: selectedLogType,
-                        date: date,
+                        date: logDate,
                         note: note,
-                        photo: draftLogPhoto,
-                        fromLoc: '',
-                        toLoc: ''
+                        photo: draftLogPhoto
                     };
 
                     if (selectedLogType === 'move') {
                         newLog.fromLoc = p.location || '미지정';
                         newLog.toLoc = selectedMoveLoc || '미지정';
-                        p.location = selectedMoveLoc || '';
+                        p.location = selectedMoveLoc;
                     }
 
                     p.logs.push(newLog);
@@ -4593,99 +5802,27 @@
                     renderPlantList();
                     if (activeTab === 'calendar') renderCalendar();
                     closeModal('modal-log');
-                    if (!document.getElementById('modal-detail').classList.contains('hidden') && detailPlantId === p.id) {
-                        openDetailModal(p.id, true);
-                    }
-
-                    const meta = LOG_TYPE_META[selectedLogType] || LOG_TYPE_META.note;
-                    showToast(`${meta.icon} '${p.name}'에 ${meta.label} 기록이 저장되었습니다!`);
+                    showToast(`✅ '${p.name}'에 ${LOG_TYPE_META[selectedLogType]?.label || '상태'} 기록이 저장되었습니다!`);
                 });
 
                 document.addEventListener('click', e => {
-                    const setTodayBtn = e.target.closest('[data-set-today]');
-                    if (setTodayBtn) {
-                        setDatePickerValue(setTodayBtn.dataset.setToday, getTodayStr());
+                    const waterBtn = e.target.closest('[data-quick-water]');
+                    if (waterBtn) {
+                        const pid = waterBtn.dataset.quickWater;
+                        openQuickWaterModal(pid, 'water');
                         return;
                     }
 
-                    const closeTarget = e.target.closest('[data-close]');
-                    if (closeTarget) {
-                        closeModal(closeTarget.dataset.close);
+                    const hydroBtn = e.target.closest('[data-quick-hydro-change]');
+                    if (hydroBtn) {
+                        const pid = hydroBtn.dataset.quickHydroChange;
+                        openQuickWaterModal(pid, 'water_change');
                         return;
                     }
 
-                    if (e.target.classList.contains('modal-backdrop')) {
-                        closeModal(e.target.id);
-                        return;
-                    }
-
-                    const lbTarget = e.target.closest('[data-lightbox]');
-                    if (lbTarget) {
-                        openLightbox(lbTarget.dataset.lightbox);
-                        return;
-                    }
-
-                    const quickWaterBtn = e.target.closest('[data-quick-water]');
-                    if (quickWaterBtn) {
-                        const pid = quickWaterBtn.dataset.quickWater;
-                        const p = plants.find(item => item.id === pid);
-                        if (p) {
-                            if (p.isArchived) {
-                                showToast('📦 보관함 식물은 알람이 꺼져 있습니다.');
-                                return;
-                            }
-                            const today = getTodayStr();
-                            p.logs.push({
-                                id: generateId(),
-                                type: 'water',
-                                date: today,
-                                note: '빠른 물주기 체크',
-                                photo: ''
-                            });
-                            p.logs.sort((a, b) => a.date.localeCompare(b.date));
-                            saveState(true);
-                            renderPlantList();
-                            if (activeTab === 'calendar') renderCalendar();
-                            if (!document.getElementById('modal-detail').classList.contains('hidden') && detailPlantId === pid) {
-                                openDetailModal(pid, true);
-                            }
-                            showToast(`💧 '${p.name}' 오늘 물주기 완료!`);
-                        }
-                        return;
-                    }
-
-                    const quickHydroBtn = e.target.closest('[data-quick-hydro-change]');
-                    if (quickHydroBtn) {
-                        const pid = quickHydroBtn.dataset.quickHydroChange;
-                        const p = plants.find(item => item.id === pid);
-                        if (p) {
-                            if (p.isArchived) {
-                                showToast('📦 보관함 식물은 상태가 중지되어 있습니다.');
-                                return;
-                            }
-                            const today = getTodayStr();
-                            p.logs.push({
-                                id: generateId(),
-                                type: 'water_change',
-                                date: today,
-                                note: '빠른 수경 물교체 체크',
-                                photo: ''
-                            });
-                            p.logs.sort((a, b) => a.date.localeCompare(b.date));
-                            saveState(true);
-                            renderPlantList();
-                            if (activeTab === 'calendar') renderCalendar();
-                            if (!document.getElementById('modal-detail').classList.contains('hidden') && detailPlantId === pid) {
-                                openDetailModal(pid, true);
-                            }
-                            showToast(`💦 '${p.name}' 오늘 물교체 완료!`);
-                        }
-                        return;
-                    }
-
-                    const openLogBtn = e.target.closest('[data-open-log]');
-                    if (openLogBtn) {
-                        openLogModal(openLogBtn.dataset.openLog);
+                    const logBtn = e.target.closest('[data-open-log]');
+                    if (logBtn) {
+                        openLogModal(logBtn.dataset.openLog);
                         return;
                     }
 
@@ -4699,13 +5836,9 @@
                     if (delLogBtn) {
                         const logId = delLogBtn.dataset.delLog;
                         const pid = delLogBtn.dataset.plantId;
-                        const p = plants.find(item => item.id === pid);
-                        if (!p) return;
-
-                        openConfirm(
-                            '기록 삭제 확인',
-                            '이 타임라인 기록을 삭제할까요?\n삭제 시 잎 수, 스마트 물주기/물교체 및 경과 일수가 자동으로 다시 계산됩니다.',
-                            () => {
+                        openConfirm('기록 삭제', '이 상태 기록을 삭제할까요?', () => {
+                            const p = plants.find(item => item.id === pid);
+                            if (p) {
                                 p.logs = p.logs.filter(l => l.id !== logId);
                                 saveState(true);
                                 renderPlantList();
@@ -4713,26 +5846,37 @@
                                 openDetailModal(pid, true);
                                 showToast('기록이 삭제되었습니다.');
                             }
-                        );
+                        });
+                        return;
+                    }
+
+                    const lbBtn = e.target.closest('[data-lightbox]');
+                    if (lbBtn) {
+                        openLightbox(lbBtn.dataset.lightbox);
+                        return;
+                    }
+
+                    const closeBtn = e.target.closest('[data-close]');
+                    if (closeBtn) {
+                        closeModal(closeBtn.dataset.close);
+                        return;
+                    }
+
+                    if (e.target.classList.contains('modal-backdrop')) {
+                        closeModal(e.target.id);
                     }
                 });
 
                 document.getElementById('btn-confirm-yes').addEventListener('click', () => {
+                    const cb = confirmCallback;
+                    confirmCallback = null;
                     closeModal('modal-confirm');
-                    if (typeof confirmCallback === 'function') {
-                        const fn = confirmCallback;
-                        confirmCallback = null;
-                        fn();
-                    }
+                    if (typeof cb === 'function') cb();
                 });
 
-                document.getElementById('btn-close-lightbox').addEventListener('click', () => {
-                    closeLightbox();
-                });
+                document.getElementById('btn-close-lightbox').addEventListener('click', () => closeLightbox());
                 document.getElementById('lightbox').addEventListener('click', e => {
-                    if (e.target.id === 'lightbox') {
-                        closeLightbox();
-                    }
+                    if (e.target.id === 'lightbox') closeLightbox();
                 });
 
                 document.getElementById('btn-cal-prev').addEventListener('click', () => {
@@ -4745,221 +5889,137 @@
                     if (calMonth > 11) { calMonth = 0; calYear++; }
                     renderCalendar();
                 });
-                document.getElementById('btn-cal-today').addEventListener('click', () => {
-                    const t = new Date();
-                    calYear = t.getFullYear();
-                    calMonth = t.getMonth();
-                    calSelectedDate = getTodayStr();
-                    renderCalendar();
-                });
-
-                setupPhotoHandlers('input-plant-photo', 'paste-plant-photo', 'plant-photo-preview-wrap', 'plant-photo-preview', 'plant-photo-btn-label', 'btn-remove-plant-photo', true);
-                setupPhotoHandlers('input-log-photo', 'paste-log-photo', 'log-photo-preview-wrap', 'log-photo-preview', 'log-photo-btn-label', 'btn-remove-log-photo', false);
             }
 
             // =========================================================
-            // 연 / 월 / 일 직접 선택 드롭다운 컨트롤러
+            // 연·월·일 직접 선택 드롭다운 생성 및 동기화 헬퍼
             // =========================================================
-            function getDaysInMonth(year, month) {
-                return new Date(year, month, 0).getDate();
-            }
-
-            function initYMDSelectPicker(baseId, allowEmpty = false) {
-                const wrap = document.getElementById('ymd-wrap-' + baseId);
+            function initDatePicker(baseId, allowEmpty = false) {
+                const wrap = document.getElementById(`ymd-wrap-${baseId}`);
                 const hiddenInput = document.getElementById(baseId);
                 if (!wrap || !hiddenInput) return;
 
-                const currentYear = new Date().getFullYear();
-                const minYear = 2000;
-                const maxYear = currentYear + 2;
-
-                const ySel = document.createElement('select');
-                ySel.className = 'ymd-select';
-                ySel.id = baseId + '-y';
-                ySel.setAttribute('aria-label', '연도 선택');
-
-                const mSel = document.createElement('select');
-                mSel.className = 'ymd-select';
-                mSel.id = baseId + '-m';
-                mSel.setAttribute('aria-label', '월 선택');
-
-                const dSel = document.createElement('select');
-                dSel.className = 'ymd-select';
-                dSel.id = baseId + '-d';
-                dSel.setAttribute('aria-label', '일 선택');
-
-                if (allowEmpty) {
-                    const optY = document.createElement('option');
-                    optY.value = '';
-                    optY.textContent = '연도 미지정';
-                    ySel.appendChild(optY);
-
-                    const optM = document.createElement('option');
-                    optM.value = '';
-                    optM.textContent = '월';
-                    mSel.appendChild(optM);
-
-                    const optD = document.createElement('option');
-                    optD.value = '';
-                    optD.textContent = '일';
-                    dSel.appendChild(optD);
+                const curYear = new Date().getFullYear();
+                let yearOpts = allowEmpty ? `<option value="">연도 선택</option>` : '';
+                for (let y = curYear + 1; y >= 2000; y--) {
+                    yearOpts += `<option value="${y}">${y}년</option>`;
                 }
 
-                for (let y = maxYear; y >= minYear; y--) {
-                    const opt = document.createElement('option');
-                    opt.value = String(y);
-                    opt.textContent = `${y}년`;
-                    ySel.appendChild(opt);
-                }
-
+                let monthOpts = allowEmpty ? `<option value="">월</option>` : '';
                 for (let m = 1; m <= 12; m++) {
-                    const opt = document.createElement('option');
-                    opt.value = String(m).padStart(2, '0');
-                    opt.textContent = `${m}월`;
-                    mSel.appendChild(opt);
+                    const mm = String(m).padStart(2, '0');
+                    monthOpts += `<option value="${mm}">${m}월</option>`;
                 }
 
-                function populateDays(yearVal, monthVal, selectedDayVal) {
-                    const yNum = Number(yearVal) || currentYear;
-                    const mNum = Number(monthVal) || 1;
-                    const maxDays = getDaysInMonth(yNum, mNum);
-
-                    dSel.innerHTML = '';
-                    if (allowEmpty) {
-                        const optD = document.createElement('option');
-                        optD.value = '';
-                        optD.textContent = '일';
-                        dSel.appendChild(optD);
-                    }
-                    for (let d = 1; d <= maxDays; d++) {
-                        const valStr = String(d).padStart(2, '0');
-                        const opt = document.createElement('option');
-                        opt.value = valStr;
-                        opt.textContent = `${d}일`;
-                        dSel.appendChild(opt);
-                    }
-
-                    if (selectedDayVal) {
-                        const clamped = Math.min(Number(selectedDayVal), maxDays);
-                        dSel.value = String(clamped).padStart(2, '0');
-                    } else if (!allowEmpty) {
-                        dSel.value = '01';
-                    } else {
-                        dSel.value = '';
-                    }
+                let dayOpts = allowEmpty ? `<option value="">일</option>` : '';
+                for (let d = 1; d <= 31; d++) {
+                    const dd = String(d).padStart(2, '0');
+                    dayOpts += `<option value="${dd}">${d}일</option>`;
                 }
 
-                function updateHiddenFromSelects() {
+                wrap.innerHTML = `
+                    <select class="ymd-select" id="${baseId}-y" aria-label="연도 선택">${yearOpts}</select>
+                    <select class="ymd-select" id="${baseId}-m" aria-label="월 선택">${monthOpts}</select>
+                    <select class="ymd-select" id="${baseId}-d" aria-label="일 선택">${dayOpts}</select>
+                `;
+
+                const ySel = document.getElementById(`${baseId}-y`);
+                const mSel = document.getElementById(`${baseId}-m`);
+                const dSel = document.getElementById(`${baseId}-d`);
+
+                function syncHiddenFromSelects() {
                     const y = ySel.value;
                     const m = mSel.value;
-                    const d = dSel.value;
-                    if (!y || !m || !d) {
+                    let d = dSel.value;
+
+                    if (allowEmpty && (!y || !m || !d)) {
                         hiddenInput.value = '';
-                    } else {
-                        hiddenInput.value = `${y}-${m}-${d}`;
-                    }
-                }
-
-                ySel.addEventListener('change', () => {
-                    if (allowEmpty && ySel.value && (!mSel.value || !dSel.value)) {
-                        const todayParts = getTodayStr().split('-');
-                        if (!mSel.value) mSel.value = todayParts[1];
-                        populateDays(ySel.value, mSel.value, dSel.value || todayParts[2]);
-                    } else if (allowEmpty && !ySel.value) {
-                        mSel.value = '';
-                        populateDays(currentYear, 1, '');
-                    } else {
-                        populateDays(ySel.value, mSel.value, dSel.value);
-                    }
-                    updateHiddenFromSelects();
-                });
-
-                mSel.addEventListener('change', () => {
-                    if (allowEmpty && mSel.value && !ySel.value) {
-                        ySel.value = String(currentYear);
-                    }
-                    populateDays(ySel.value, mSel.value, dSel.value || (allowEmpty && mSel.value ? '01' : dSel.value));
-                    updateHiddenFromSelects();
-                });
-
-                dSel.addEventListener('change', () => {
-                    if (allowEmpty && dSel.value && (!ySel.value || !mSel.value)) {
-                        const todayParts = getTodayStr().split('-');
-                        if (!ySel.value) ySel.value = todayParts[0];
-                        if (!mSel.value) mSel.value = todayParts[1];
-                        populateDays(ySel.value, mSel.value, dSel.value);
-                    }
-                    updateHiddenFromSelects();
-                });
-
-                wrap.innerHTML = '';
-                wrap.appendChild(ySel);
-                wrap.appendChild(mSel);
-                wrap.appendChild(dSel);
-                populateDays(currentYear, 1, allowEmpty ? '' : '01');
-
-                hiddenInput._syncYMD = function() {
-                    const val = hiddenInput.value;
-                    if (!val) {
-                        if (allowEmpty) {
-                            ySel.value = '';
-                            mSel.value = '';
-                            populateDays(currentYear, 1, '');
-                        } else {
-                            const [ty, tm, td] = getTodayStr().split('-');
-                            ySel.value = ty;
-                            mSel.value = tm;
-                            populateDays(ty, tm, td);
-                            hiddenInput.value = `${ty}-${tm}-${td}`;
-                        }
                         return;
                     }
-                    const parts = val.split('-');
-                    if (parts.length === 3) {
-                        ySel.value = parts[0];
-                        mSel.value = parts[1];
-                        populateDays(parts[0], parts[1], parts[2]);
-                        hiddenInput.value = `${ySel.value}-${mSel.value}-${dSel.value}`;
+                    if (!y || !m || !d) return;
+
+                    const maxDays = new Date(Number(y), Number(m), 0).getDate();
+                    if (Number(d) > maxDays) {
+                        d = String(maxDays).padStart(2, '0');
+                        dSel.value = d;
                     }
-                };
+                    hiddenInput.value = `${y}-${m}-${d}`;
+                }
+
+                ySel.addEventListener('change', syncHiddenFromSelects);
+                mSel.addEventListener('change', syncHiddenFromSelects);
+                dSel.addEventListener('change', syncHiddenFromSelects);
             }
 
             function setDatePickerValue(baseId, dateStr) {
                 const hiddenInput = document.getElementById(baseId);
-                if (!hiddenInput) return;
-                hiddenInput.value = dateStr || '';
-                if (typeof hiddenInput._syncYMD === 'function') {
-                    hiddenInput._syncYMD();
+                const ySel = document.getElementById(`${baseId}-y`);
+                const mSel = document.getElementById(`${baseId}-m`);
+                const dSel = document.getElementById(`${baseId}-d`);
+                if (!hiddenInput || !ySel || !mSel || !dSel) return;
+
+                if (!dateStr) {
+                    hiddenInput.value = '';
+                    ySel.value = '';
+                    mSel.value = '';
+                    dSel.value = '';
+                    return;
+                }
+
+                const parts = dateStr.split('-');
+                if (parts.length === 3) {
+                    const [y, m, d] = parts;
+                    if (!Array.from(ySel.options).some(o => o.value === y)) {
+                        const opt = document.createElement('option');
+                        opt.value = y;
+                        opt.textContent = `${y}년`;
+                        ySel.appendChild(opt);
+                    }
+                    ySel.value = y;
+                    mSel.value = m.padStart(2, '0');
+                    dSel.value = d.padStart(2, '0');
+                    hiddenInput.value = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
                 }
             }
 
-            function init() {
+            function initApp() {
+                initTheme();
                 const now = new Date();
                 const weekNames = ['일', '월', '화', '수', '목', '금', '토'];
                 document.getElementById('today-subtitle').textContent =
-                    `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}(${weekNames[now.getDay()]})`;
+                    `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${weekNames[now.getDay()]})`;
 
-                initTheme();
-                initYMDSelectPicker('plant-adopted', true);
-                initYMDSelectPicker('plant-last-watered', false);
-                initYMDSelectPicker('plant-last-hydro', false);
-                initYMDSelectPicker('log-date', false);
+                initDatePicker('plant-adopted', true);
+                initDatePicker('plant-last-watered', false);
+                initDatePicker('plant-last-hydro', false);
+                initDatePicker('log-date', false);
+                initDatePicker('quick-water-date', false);
+
+                document.querySelectorAll('[data-set-today]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setDatePickerValue(btn.dataset.setToday, getTodayStr());
+                    });
+                });
+
                 loadState();
                 document.getElementById('sort-select').value = currentSort;
-                bindEvents();
-                syncLocationUIs();
                 updateBackupUI();
+                syncLocationUIs();
                 renderPlantList();
+                setupPhotoHandlers('input-plant-photo', 'paste-plant-photo', 'plant-photo-preview-wrap', 'plant-photo-preview', 'plant-photo-btn-label', 'btn-remove-plant-photo', 'plant');
+                setupPhotoHandlers('input-log-photo', 'paste-log-photo', 'log-photo-preview-wrap', 'log-photo-preview', 'log-photo-btn-label', 'btn-remove-log-photo', 'log');
+                setupPhotoHandlers('input-qw-photo', 'paste-qw-photo', 'qw-photo-preview-wrap', 'qw-photo-preview', 'qw-photo-btn-label', 'btn-remove-qw-photo', 'quickWater');
+                bindEvents();
             }
 
             if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', init);
+                document.addEventListener('DOMContentLoaded', initApp);
             } else {
-                init();
+                initApp();
             }
         })();
     </script>
-    <script>
+<script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('./sw.js').catch(function() {});
