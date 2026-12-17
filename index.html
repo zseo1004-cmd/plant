@@ -900,7 +900,7 @@
         .modal-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 100;
+            z-index: 1000;
             background: rgba(15, 23, 42, 0.55);
             backdrop-filter: blur(3px);
             display: flex;
@@ -1569,7 +1569,7 @@
         .lightbox-backdrop {
             position: fixed;
             inset: 0;
-            z-index: 200;
+            z-index: 1200;
             background: rgba(0, 0, 0, 0.9);
             display: flex;
             flex-direction: column;
@@ -1602,7 +1602,7 @@
             bottom: 22px;
             left: 50%;
             transform: translateX(-50%) translateY(20px);
-            z-index: 300;
+            z-index: 1300;
             background: #1e293b;
             color: #ffffff;
             padding: 10px 18px;
@@ -2179,6 +2179,558 @@
             background: #0f172a !important;
             border-color: #334155 !important;
         }
+
+        /* =========================================================
+           신규 추가 기능 스타일 (다중선택 일괄 물주기, 백업 경과일, 번식 계보 트리, 월별 통계)
+           ========================================================= */
+        .view-tabs {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
+        }
+        .view-tab-btn {
+            padding: 8px 4px;
+            font-size: clamp(11px, 2.8vw, 12.5px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 백업 경과일 배지 및 알림 강화 */
+        .backup-age-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .backup-age-badge.ok {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border: 1px solid var(--primary-border);
+        }
+        .backup-age-badge.warn {
+            background: var(--amber-bg);
+            color: var(--amber);
+            border: 1px solid #fcd34d;
+        }
+        .backup-age-badge.danger {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid #fca5a5;
+            animation: pulseBadge 2s infinite;
+        }
+        @keyframes pulseBadge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.72; }
+        }
+        .quick-tools-bar.danger {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+        body.dark-mode .quick-tools-bar.danger {
+            background: #2b1418;
+            border-color: #991b1b;
+        }
+        .tool-chip-btn.danger-btn {
+            background: #dc2626;
+            color: #fff;
+            border-color: #dc2626;
+        }
+
+        /* 다중 선택 일괄 물주기 / 물교체 UI */
+        .batch-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        body.dark-mode .batch-toolbar {
+            background: #0c2d48;
+            border-color: #0369a1;
+        }
+        .batch-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .plant-select-chk-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+        .plant-select-chk {
+            width: 21px;
+            height: 21px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            border-radius: 6px;
+        }
+        .plant-card.selected-batch {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+        }
+        .floating-batch-bar {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 85;
+            width: calc(100% - 24px);
+            max-width: 756px;
+            background: #0f172a;
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 11px 14px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid #334155;
+            animation: slideUp 0.16s ease-out;
+        }
+        .floating-batch-info {
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .floating-batch-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        /* 번식 계보 트리 뷰 스타일 */
+        .tree-section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .tree-family-group {
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            background: #f8fafc;
+        }
+        body.dark-mode .tree-family-group {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .tree-family-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+        .tree-ul {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .tree-ul.nested {
+            padding-left: 20px;
+            margin-top: 8px;
+            border-left: 2px solid #cbd5e1;
+            position: relative;
+        }
+        body.dark-mode .tree-ul.nested {
+            border-left-color: #475569;
+        }
+        .tree-li {
+            position: relative;
+        }
+        .tree-ul.nested > .tree-li::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 22px;
+            width: 16px;
+            height: 2px;
+            background: #cbd5e1;
+        }
+        body.dark-mode .tree-ul.nested > .tree-li::before {
+            background: #475569;
+        }
+        .tree-node-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .tree-node-card:hover {
+            border-color: var(--primary);
+        }
+        .tree-node-card.archived-node {
+            opacity: 0.72;
+            border-style: dashed;
+        }
+        .tree-node-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+        .tree-node-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .tree-node-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .tree-node-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .tree-node-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .tree-node-sub {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 2px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* 월별 관리 통계 대시보드 스타일 */
+        .stats-dashboard-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .stats-month-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+        }
+        body.dark-mode .stats-month-nav {
+            background: #0f172a;
+        }
+        .stats-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        @media (min-width: 540px) {
+            .stats-kpi-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        .stats-kpi-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        body.dark-mode .stats-kpi-box {
+            background: #0f172a;
+        }
+        .stats-kpi-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+        .stats-kpi-val {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+        .stats-kpi-sub {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        .bar-chart-wrap {
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 12px;
+            background: #ffffff;
+        }
+        body.dark-mode .bar-chart-wrap {
+            background: #0f172a;
+        }
+        .bar-chart-title {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .bar-chart-legend {
+            display: flex;
+            gap: 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-sub);
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            margin-right: 3px;
+        }
+        .bar-chart-cols {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            align-items: end;
+            height: 150px;
+            padding-top: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+        .bar-col-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .bar-stack {
+            width: 100%;
+            max-width: 34px;
+            display: flex;
+            flex-direction: column-reverse;
+            border-radius: 6px 6px 2px 2px;
+            overflow: hidden;
+            transition: transform 0.15s;
+        }
+        .bar-col-item:hover .bar-stack {
+            transform: scaleY(1.03);
+        }
+        .bar-seg-water { background: #0284c7; }
+        .bar-seg-hydro { background: #06b6d4; }
+        .bar-seg-repot { background: #ea580c; }
+        .bar-seg-fert { background: #7c3aed; }
+        .bar-seg-other { background: #22c55e; }
+        .bar-total-num {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .bar-month-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+        .bar-col-item.active-month .bar-month-lbl {
+            color: var(--primary-dark);
+            font-weight: 900;
+        }
+        .stats-table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: left;
+        }
+        .stats-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 800;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        body.dark-mode .stats-table th {
+            background: #0f172a;
+            color: #cbd5e1;
+        }
+        .stats-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+    
+        /* === UI 개선 패치: 번식계보 가독성, 월별통계 KPI 카드, 하단 고정 탭바 === */
+        .lineage-filter-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+        }
+        body.dark-mode .lineage-filter-label {
+            background: #1e293b;
+            color: #f1f5f9;
+            border-color: #334155;
+        }
+        body.dark-mode .tree-family-header {
+            color: #4ade80;
+            border-bottom-color: #334155;
+        }
+        body.dark-mode .tree-section-card > div:first-child > div > div:first-child {
+            color: #4ade80 !important;
+        }
+
+        .stats-kpi-box {
+            padding: 11px 12px;
+            gap: 4px;
+            min-width: 0;
+        }
+        .stats-kpi-lbl {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .stats-kpi-val {
+            font-size: clamp(15px, 3.8vw, 18px);
+            white-space: nowrap;
+            letter-spacing: -0.02em;
+        }
+        .stats-kpi-sub {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body {
+            padding-bottom: 84px !important;
+        }
+        .bottom-nav-tabs {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 900;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.07);
+        }
+        body.dark-mode .bottom-nav-tabs {
+            background: rgba(15, 23, 42, 0.96);
+            border-top-color: #1e293b;
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.4);
+        }
+        .bottom-nav-tabs .view-tab-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 4px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .bottom-nav-tabs .view-tab-btn .tab-ico {
+            font-size: 17px;
+            line-height: 1.15;
+        }
+        .bottom-nav-tabs .view-tab-btn .tab-txt {
+            font-size: 11px;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .bottom-nav-tabs .view-tab-btn.active {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 800;
+        }
+        body.dark-mode .bottom-nav-tabs .view-tab-btn.active {
+            background: #132a1c;
+            color: #4ade80;
+        }
+        .floating-batch-bar {
+            bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        }
+
     </style>
 </head>
 <body>
@@ -2244,11 +2796,7 @@
             </div>
         </section>
 
-        <!-- 대시보드 / 캘린더 탭 -->
-        <div class="view-tabs">
-            <button type="button" class="view-tab-btn active" data-tab="list">🌱 내 식물 목록</button>
-            <button type="button" class="view-tab-btn" data-tab="calendar">📅 물주기 &amp; 관리 캘린더</button>
-        </div>
+        <!-- 탭 네비게이션은 화면 하단 고정 바(.bottom-nav-tabs)로 이동됨 -->
 
         <!-- 탭 1: 식물 목록 뷰 -->
         <section id="view-list">
@@ -2284,6 +2832,13 @@
                 </div>
             </div>
 
+                        <div class="batch-toolbar" id="batch-toolbar">
+                <div class="batch-toolbar-left">
+                    <button type="button" class="tool-chip-btn blue" id="btn-toggle-batch-mode">☑️ 다중 선택 모드</button>
+                    <button type="button" class="tool-chip-btn green" id="btn-select-all-due" title="오늘 및 지난 예정 물주기/물교체 식물 자동 선택">💧 예정/지연 개체 일괄선택</button>
+                </div>
+                <span style="font-size:11px; color:var(--text-sub); font-weight:700;" id="batch-helper-text">체크 후 오늘 날짜로 일괄 완료 가능</span>
+            </div>
             <div class="plant-list" id="plant-list-container"></div>
         </section>
 
@@ -2308,7 +2863,114 @@
                 <div class="cal-day-detail" id="cal-day-detail"></div>
             </div>
         </section>
+
+        <!-- 탭 3: 번식 계보 트리 뷰 -->
+        <section id="view-lineage" class="hidden">
+            <div class="tree-section-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <div style="font-size:15.5px; font-weight:800; color:var(--primary-dark);">🧬 번식 계보 트리 뷰</div>
+                        <div style="font-size:11.5px; color:var(--text-sub); margin-top:2px;">모주(0세대 원종) → 자구·삽목(1세대, 2세대…) 계보 관계를 한눈에 확인합니다.</div>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <label class="lineage-filter-label">
+                            <input type="checkbox" id="chk-lineage-only-family" style="accent-color:var(--primary);">
+                            <span>번식 이력 있는 가계만 보기</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="search-row">
+                    <input type="text" class="search-input" id="lineage-search-input" placeholder="🔍 계보 내 식물 이름, 품종, 세대 검색...">
+                </div>
+                <div id="lineage-summary-strip" class="cycle-summary-strip" style="margin-top:0;"></div>
+                <div id="lineage-tree-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+            </div>
+        </section>
+
+        <!-- 탭 4: 월별 관리 통계 대시보드 -->
+        <section id="view-stats" class="hidden">
+            <div class="stats-dashboard-card">
+                <div class="stats-month-nav">
+                    <button type="button" class="cal-nav-btn" id="btn-stats-prev-month">◀</button>
+                    <div style="text-align:center;">
+                        <div class="cal-month-title" id="stats-month-title">2026년 12월 관리 통계</div>
+                        <div style="font-size:11px; color:var(--text-sub); font-weight:700;" id="stats-month-subtitle">월별 물주기·물교체·분갈이·영양제 및 급수 간격 분석</div>
+                    </div>
+                    <button type="button" class="cal-nav-btn" id="btn-stats-next-month">▶</button>
+                </div>
+
+                <div class="stats-kpi-grid" id="stats-kpi-grid"></div>
+
+                <div class="bar-chart-wrap">
+                    <div class="bar-chart-title">
+                        <span>📈 최근 6개월 관리 활동 추이 (막대 클릭 시 해당 월 조회)</span>
+                        <div class="bar-chart-legend">
+                            <span><i class="legend-dot bar-seg-water"></i>물주기</span>
+                            <span><i class="legend-dot bar-seg-hydro"></i>물교체</span>
+                            <span><i class="legend-dot bar-seg-repot"></i>분갈이/복토</span>
+                            <span><i class="legend-dot bar-seg-fert"></i>영양제</span>
+                            <span><i class="legend-dot bar-seg-other"></i>성장/기타</span>
+                        </div>
+                    </div>
+                    <div class="bar-chart-cols" id="stats-6m-chart"></div>
+                </div>
+
+                <div>
+                    <div style="font-size:13.5px; font-weight:800; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+                        <span>🪴 개체별 월간 관리 &amp; 평균 급수 간격</span>
+                        <span style="font-size:11px; color:var(--text-sub); font-weight:600;" id="stats-table-caption"></span>
+                    </div>
+                    <div class="stats-table-wrap">
+                        <table class="stats-table">
+                            <thead>
+                                <tr>
+                                    <th>식물 이름</th>
+                                    <th>방식</th>
+                                    <th>이달 급수/교체</th>
+                                    <th>이달 분갈이/비료</th>
+                                    <th>실측 평균 주기</th>
+                                    <th>현재 잎 수</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stats-plant-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <!-- 하단 고정 네비게이션 탭 바 -->
+    <nav class="bottom-nav-tabs" aria-label="주요 화면 전환">
+        <button type="button" class="view-tab-btn active" data-tab="list">
+            <span class="tab-ico">🌱</span>
+            <span class="tab-txt">식물목록</span>
+        </button>
+        <button type="button" class="view-tab-btn" data-tab="calendar">
+            <span class="tab-ico">📅</span>
+            <span class="tab-txt">캘린더</span>
+        </button>
+        <button type="button" class="view-tab-btn" data-tab="lineage">
+            <span class="tab-ico">🧬</span>
+            <span class="tab-txt">번식계보</span>
+        </button>
+        <button type="button" class="view-tab-btn" data-tab="stats">
+            <span class="tab-ico">📊</span>
+            <span class="tab-txt">월별통계</span>
+        </button>
+    </nav>
+
+
+    <!-- 다중 선택 일괄 처리 플로팅 액션 바 -->
+    <div id="floating-batch-bar" class="floating-batch-bar hidden">
+        <div class="floating-batch-info">
+            <span>☑️ <strong id="batch-selected-count" style="color:#38bdf8; font-size:15px;">0</strong>개 선택됨</span>
+            <button type="button" id="btn-batch-clear" style="font-size:11px; color:#94a3b8; text-decoration:underline; margin-left:4px;">해제</button>
+        </div>
+        <div class="floating-batch-actions">
+            <button type="button" class="btn btn-primary" id="btn-batch-complete-today" style="padding:8px 12px; font-size:12.5px;">💧 오늘 일괄 물주기·물교체 완료</button>
+        </div>
+    </div>
 
     <!-- 모달 1: 식물 추가 / 수정 -->
     <div id="modal-plant" class="modal-backdrop hidden">
@@ -2680,7 +3342,7 @@
     </div>
 
     <!-- 모달 5: 확인 대화상자 -->
-    <div id="modal-confirm" class="modal-backdrop hidden" style="z-index:150;">
+    <div id="modal-confirm" class="modal-backdrop hidden" style="z-index:1100;">
         <div class="modal-panel" style="max-width:360px;">
             <div class="modal-header">
                 <h2 class="modal-title" id="confirm-title">확인</h2>
@@ -2748,12 +3410,21 @@
             let activeLocationFilter = 'all';
             let activeTab = 'list';
             let lastBackupAt = '';
+            let lastBackupDateStr = '';
             let dirtySinceBackup = false;
+
+            // 다중 선택 일괄 물주기 상태
+            let batchSelectMode = false;
+            let selectedBatchIds = new Set();
 
             const nowInit = new Date();
             let calYear = nowInit.getFullYear();
             let calMonth = nowInit.getMonth();
             let calSelectedDate = getTodayStr();
+
+            // 월별 통계 뷰 기준 연/월
+            let statsYear = nowInit.getFullYear();
+            let statsMonth = nowInit.getMonth();
 
             let detailActiveTab = 'timeline';
             let detailPlantId = null;
@@ -3110,6 +3781,7 @@
                     name: String(raw.name || '이름 없는 식물').trim(),
                     species: String(raw.species || raw.cultivar || '').trim(),
                     baseLeaves: Math.max(0, Number(raw.baseLeaves ?? raw.leafCount ?? 0)),
+                    leafAdjust: Math.round(Number(raw.leafAdjust)) || 0,
                     defaultInterval: Math.max(1, Number(raw.defaultInterval ?? raw.waterInterval ?? 7)),
                     isHydro: Boolean(raw.isHydro),
                     hydroInterval: Math.max(1, Number(raw.hydroInterval ?? 7)),
@@ -3188,9 +3860,10 @@
                     dirtySinceBackup = true;
                 }
                 const payload = {
-                    version: 8,
+                    version: 9,
                     updatedAt: new Date().toISOString(),
                     lastBackupAt: lastBackupAt,
+                    lastBackupDateStr: lastBackupDateStr,
                     dirtySinceBackup: dirtySinceBackup,
                     sortPreference: currentSort,
                     customLocations: customLocations,
@@ -3248,6 +3921,12 @@
                         }
                         if (parsed.sortPreference) currentSort = parsed.sortPreference;
                         if (parsed.lastBackupAt) lastBackupAt = parsed.lastBackupAt;
+                        if (parsed.lastBackupDateStr) {
+                            lastBackupDateStr = parsed.lastBackupDateStr;
+                        } else if (lastBackupAt) {
+                            const m = lastBackupAt.match(/^(\d{4}-\d{2}-\d{2})/);
+                            if (m) lastBackupDateStr = m[1];
+                        }
                         dirtySinceBackup = Boolean(parsed.dirtySinceBackup);
                     } else {
                         plants = createSamplePlants();
@@ -3263,23 +3942,49 @@
                 }
             }
 
+            function markBackupCompleted(labelSuffix = '') {
+                const now = new Date();
+                const today = getTodayStr();
+                const timeStr = `${today} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}${labelSuffix ? ' ' + labelSuffix : ''}`;
+                lastBackupAt = timeStr;
+                lastBackupDateStr = today;
+                dirtySinceBackup = false;
+                saveState(false);
+            }
+
             function updateBackupUI() {
                 const banner = document.getElementById('backup-banner');
                 const bannerText = document.getElementById('backup-banner-text');
                 const quickSaveBtn = document.getElementById('btn-quick-export-json');
+                const excelBtn = document.getElementById('btn-quick-export-csv');
 
-                if (dirtySinceBackup) {
+                banner.classList.remove('warn', 'danger');
+                quickSaveBtn.classList.remove('warn-btn', 'danger-btn');
+                excelBtn.classList.remove('warn-btn');
+
+                const today = getTodayStr();
+                const elapsedDays = lastBackupDateStr ? Math.max(0, diffDays(lastBackupDateStr, today)) : null;
+
+                if (elapsedDays === null) {
+                    banner.classList.add('danger');
+                    quickSaveBtn.classList.add('danger-btn');
+                    quickSaveBtn.innerHTML = '📤 지금 백업하기';
+                    bannerText.innerHTML = `<span class="backup-age-badge danger">🚨 미백업</span> 아직 파일 백업 이력이 없습니다. <strong>원클릭 백업</strong>으로 안전하게 보관하세요.`;
+                } else if (elapsedDays >= 14) {
+                    banner.classList.add('danger');
+                    quickSaveBtn.classList.add('danger-btn');
+                    quickSaveBtn.innerHTML = `📤 즉시 백업 (${elapsedDays}일 경과)`;
+                    bannerText.innerHTML = `<span class="backup-age-badge danger">🚨 백업 +${elapsedDays}일 경과</span> 마지막 백업(${lastBackupAt}) 후 2주가 지났습니다. 지금 백업해 주세요!`;
+                } else if (elapsedDays >= 7 || dirtySinceBackup) {
                     banner.classList.add('warn');
                     quickSaveBtn.classList.add('warn-btn');
-                    bannerText.innerHTML = lastBackupAt
-                        ? `⚠️ 마지막 백업(${lastBackupAt}) 이후 <strong>새 기록</strong>이 있습니다.`
-                        : `⚠️ 아직 파일로 백업하지 않았습니다. <strong>백업</strong> 또는 <strong>통합엑셀</strong>로 보관하세요.`;
+                    const badgeLabel = elapsedDays >= 7 ? `⚠️ 백업 +${elapsedDays}일 경과` : `⚠️ 변경사항 있음`;
+                    quickSaveBtn.innerHTML = elapsedDays >= 7 ? `📤 백업 권장 (+${elapsedDays}일)` : `📤 변경분 백업`;
+                    bannerText.innerHTML = `<span class="backup-age-badge warn">${badgeLabel}</span> 마지막 백업: ${lastBackupAt} · 원클릭으로 최신 백업을 저장하세요.`;
                 } else {
-                    banner.classList.remove('warn');
-                    quickSaveBtn.classList.remove('warn-btn');
-                    bannerText.innerHTML = lastBackupAt
-                        ? `✅ 최신 백업 완료 (${lastBackupAt}) · 기기 자동 저장 중`
-                        : `📱 기기 자동 저장 중 · 언제든 <strong>통합엑셀(.xlsx)</strong>로 내보내기 가능`;
+                    quickSaveBtn.innerHTML = '📤 백업';
+                    const dayText = elapsedDays === 0 ? '오늘 백업됨' : `${elapsedDays}일 전 백업`;
+                    bannerText.innerHTML = `<span class="backup-age-badge ok">✅ ${dayText}</span> 마지막 백업: ${lastBackupAt} · 기기 자동 저장 중`;
                 }
             }
 
@@ -3456,15 +4161,23 @@
                 return { interval: avgVal, method: `최근 ${recentDates.length}회 평균`, shortLabel: `평균 ${avgVal}일`, isMedian: false };
             }
 
+            // 기록(신엽/하엽)만 반영한 잎 수 (직접 수정 보정값 leafAdjust 제외)
+            function computeLeafSequence(plant, logsSorted) {
+                const logs = logsSorted || [...plant.logs].sort((a, b) => a.date.localeCompare(b.date));
+                let leaves = Number(plant.baseLeaves || 0);
+                logs.forEach(log => {
+                    if (log.type === 'new_leaf') leaves += 1;
+                    else if (log.type === 'drop_leaf') leaves = Math.max(0, leaves - 1);
+                });
+                return leaves;
+            }
+
             function computePlantStats(plant) {
                 const today = getTodayStr();
                 const sortedLogs = [...plant.logs].sort((a, b) => a.date.localeCompare(b.date));
 
-                let currentLeaves = Number(plant.baseLeaves || 0);
-                sortedLogs.forEach(log => {
-                    if (log.type === 'new_leaf') currentLeaves += 1;
-                    else if (log.type === 'drop_leaf') currentLeaves = Math.max(0, currentLeaves - 1);
-                });
+                let currentLeaves = computeLeafSequence(plant, sortedLogs);
+                currentLeaves = Math.max(0, currentLeaves + Number(plant.leafAdjust || 0));
 
                 const waterDates = sortedLogs.filter(l => l.type === 'water').map(l => l.date);
                 const uniqueWaterDates = Array.from(new Set(waterDates)).sort();
@@ -3767,7 +4480,8 @@
                 filtered.forEach(({ plant, stats }) => {
                     const card = document.createElement('article');
                     const cardStateClass = plant.isArchived ? 'archived' : (plant.isHydro ? 'hydro' : stats.waterStatus);
-                    card.className = `plant-card ${cardStateClass}`;
+                    const isChecked = selectedBatchIds.has(plant.id);
+                    card.className = `plant-card ${cardStateClass}${isChecked ? ' selected-batch' : ''}`;
 
                     let ddayText = '';
                     let ddayClass = 'dday-ok';
@@ -3832,8 +4546,13 @@
                         ? `<button type="button" class="btn btn-cyan-soft" data-quick-hydro-change="${plant.id}" ${plant.isArchived ? 'style="opacity:0.45;"' : ''}>💦 오늘 물교체</button>`
                         : `<button type="button" class="btn btn-blue-soft" data-quick-water="${plant.id}" ${plant.isArchived ? 'style="opacity:0.45;"' : ''}>💧 오늘 물주기</button>`;
 
+                    const batchCheckboxHtml = (!plant.isArchived && (batchSelectMode || selectedBatchIds.size > 0))
+                        ? `<div class="plant-select-chk-wrap"><input type="checkbox" class="plant-select-chk" data-batch-chk="${plant.id}" ${isChecked ? 'checked' : ''} aria-label="${escapeHtml(plant.name)} 일괄 선택"></div>`
+                        : '';
+
                     card.innerHTML = `
                         <div class="card-top">
+                            ${batchCheckboxHtml}
                             <div class="plant-thumb" data-detail-id="${plant.id}">${thumbHtml}</div>
                             <div class="card-info">
                                 <div class="card-title-row">
@@ -3869,6 +4588,420 @@
                         </div>
                     `;
                     container.appendChild(card);
+                });
+                updateBatchFloatingUI();
+            }
+
+            // =========================================================
+            // 다중 선택 일괄 물주기 / 물교체 완료 로직
+            // =========================================================
+            function updateBatchFloatingUI() {
+                const modeBtn = document.getElementById('btn-toggle-batch-mode');
+                const floatBar = document.getElementById('floating-batch-bar');
+                const countEl = document.getElementById('batch-selected-count');
+                const helperEl = document.getElementById('batch-helper-text');
+
+                if (modeBtn) {
+                    const activeMode = batchSelectMode || selectedBatchIds.size > 0;
+                    modeBtn.classList.toggle('active', activeMode);
+                    modeBtn.style.background = activeMode ? 'var(--blue)' : '';
+                    modeBtn.style.color = activeMode ? '#ffffff' : '';
+                    modeBtn.textContent = activeMode ? '☑️ 선택 모드 켜짐 (닫기)' : '☑️ 다중 선택 모드';
+                }
+
+                if (helperEl) {
+                    helperEl.textContent = selectedBatchIds.size > 0
+                        ? `현재 ${selectedBatchIds.size}개 개체 선택됨`
+                        : '체크 후 오늘 날짜로 일괄 완료 가능';
+                }
+
+                if (floatBar && countEl) {
+                    if (selectedBatchIds.size > 0 && activeTab === 'list') {
+                        countEl.textContent = selectedBatchIds.size;
+                        floatBar.classList.remove('hidden');
+                    } else {
+                        floatBar.classList.add('hidden');
+                    }
+                }
+            }
+
+            function selectAllDuePlantsForBatch() {
+                let added = 0;
+                plants.forEach(p => {
+                    if (p.isArchived) return;
+                    const s = computePlantStats(p);
+                    const isDue = p.isHydro ? (s.daysUntilHydroChange <= 0) : (s.daysUntilWater <= 0);
+                    if (isDue) {
+                        selectedBatchIds.add(p.id);
+                        added++;
+                    }
+                });
+                if (added === 0) {
+                    showToast('💧 오늘 예정되었거나 지연된 물주기/물교체 식물이 없습니다.');
+                    return;
+                }
+                batchSelectMode = true;
+                renderPlantList();
+                showToast(`☑️ 예정/지연 개체 ${added}종이 일괄 선택되었습니다.`);
+            }
+
+            function executeBatchWaterComplete() {
+                if (selectedBatchIds.size === 0) return;
+                const today = getTodayStr();
+                let waterCount = 0;
+                let hydroCount = 0;
+
+                selectedBatchIds.forEach(pid => {
+                    const p = plants.find(item => item.id === pid);
+                    if (!p || p.isArchived) return;
+                    if (p.isHydro) {
+                        p.logs.push({
+                            id: generateId(),
+                            type: 'water_change',
+                            date: today,
+                            note: '일괄 물교체 완료',
+                            photo: ''
+                        });
+                        hydroCount++;
+                    } else {
+                        p.logs.push({
+                            id: generateId(),
+                            type: 'water',
+                            date: today,
+                            note: '일괄 물주기 완료',
+                            photo: ''
+                        });
+                        waterCount++;
+                    }
+                    p.logs.sort((a, b) => a.date.localeCompare(b.date));
+                });
+
+                const totalDone = waterCount + hydroCount;
+                selectedBatchIds.clear();
+                batchSelectMode = false;
+                saveState(true);
+                renderPlantList();
+                if (activeTab === 'calendar') renderCalendar();
+
+                const parts = [];
+                if (waterCount > 0) parts.push(`물주기 ${waterCount}종`);
+                if (hydroCount > 0) parts.push(`물교체 ${hydroCount}종`);
+                showToast(`💧 총 ${totalDone}종 (${parts.join(', ')}) 오늘 날짜로 일괄 완료되었습니다!`);
+            }
+
+            // =========================================================
+            // 번식 계보 트리 뷰 렌더링
+            // =========================================================
+            function renderLineageTreeView() {
+                const container = document.getElementById('lineage-tree-container');
+                const summaryEl = document.getElementById('lineage-summary-strip');
+                if (!container) return;
+
+                const searchQ = (document.getElementById('lineage-search-input')?.value || '').trim().toLowerCase();
+                const onlyFamily = Boolean(document.getElementById('chk-lineage-only-family')?.checked);
+
+                let maxGen = 0;
+                let rootCount = 0;
+                let childCount = 0;
+                plants.forEach(p => {
+                    const lin = getPlantLineage(p);
+                    if (lin.generation > maxGen) maxGen = lin.generation;
+                    if (lin.generation === 0) rootCount++;
+                    else childCount++;
+                });
+
+                if (summaryEl) {
+                    summaryEl.innerHTML = `
+                        <span>🌱 원종(0세대): <strong>${rootCount}종</strong></span>
+                        <span>🌿 자구/삽목(1세대+): <strong>${childCount}종</strong></span>
+                        <span>🧬 최고 세대: <strong>${maxGen}세대</strong></span>
+                    `;
+                }
+
+                const plantIdSet = new Set(plants.map(p => p.id));
+                const roots = plants.filter(p => !p.parentId || !plantIdSet.has(p.parentId));
+                roots.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+
+                function buildSubtreeHtml(nodePlant, depth, visitedSet) {
+                    if (visitedSet.has(nodePlant.id)) return '';
+                    const nextVisited = new Set(visitedSet);
+                    nextVisited.add(nodePlant.id);
+
+                    const stats = computePlantStats(nodePlant);
+                    const children = getPlantChildren(nodePlant.id).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+                    const thumb = nodePlant.photo
+                        ? `<img src="${nodePlant.photo}" alt="${escapeHtml(nodePlant.name)}">`
+                        : (nodePlant.isHydro ? '💧' : '🪴');
+
+                    const genBadge = depth === 0
+                        ? `<span class="meta-pill parent-link">0세대 · 원종</span>`
+                        : `<span class="meta-pill gen">${depth}세대</span>`;
+
+                    const statusBadge = nodePlant.isArchived
+                        ? `<span class="meta-pill archive-tag">보관함</span>`
+                        : (nodePlant.isHydro
+                            ? `<span class="meta-pill hydro-tag">수경 · D-${stats.daysUntilHydroChange}</span>`
+                            : `<span class="meta-pill cycle">${stats.daysUntilWater <= 0 ? '🚨 오늘 물' : '💧 D-' + stats.daysUntilWater}</span>`);
+
+                    let childrenHtml = '';
+                    if (children.length > 0) {
+                        const childItems = children.map(ch => buildSubtreeHtml(ch, depth + 1, nextVisited)).join('');
+                        childrenHtml = `<ul class="tree-ul nested">${childItems}</ul>`;
+                    }
+
+                    return `
+                        <li class="tree-li">
+                            <div class="tree-node-card ${nodePlant.isArchived ? 'archived-node' : ''}" data-detail-id="${nodePlant.id}">
+                                <div class="tree-node-left">
+                                    <div class="tree-node-thumb">${thumb}</div>
+                                    <div class="tree-node-info">
+                                        <div class="tree-node-title">
+                                            <span>${formatPlantNameWithBadge(nodePlant.name)}</span>
+                                            ${genBadge}
+                                            ${statusBadge}
+                                        </div>
+                                        <div class="tree-node-sub">
+                                            ${nodePlant.species ? `<span>🏷️ ${escapeHtml(nodePlant.species)}</span>` : ''}
+                                            <span>📍 ${escapeHtml(nodePlant.location || '미지정')}</span>
+                                            <span>🍃 ${stats.currentLeaves}장</span>
+                                            ${nodePlant.adoptedDate ? `<span>🏡 ${formatDotDate(nodePlant.adoptedDate)}</span>` : ''}
+                                            ${children.length > 0 ? `<span style="color:var(--primary-dark); font-weight:800;">🌱 자구 ${children.length}개체</span>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span style="font-size:12px; color:var(--text-muted); font-weight:800;">상세 ›</span>
+                            </div>
+                            ${childrenHtml}
+                        </li>
+                    `;
+                }
+
+                function collectFamilyNodes(rootPlant) {
+                    const list = [];
+                    const visited = new Set();
+                    function dfs(curr) {
+                        if (visited.has(curr.id)) return;
+                        visited.add(curr.id);
+                        list.push(curr);
+                        getPlantChildren(curr.id).forEach(dfs);
+                    }
+                    dfs(rootPlant);
+                    return list;
+                }
+
+                container.innerHTML = '';
+                let renderedGroupCount = 0;
+
+                roots.forEach(rootPlant => {
+                    const familyMembers = collectFamilyNodes(rootPlant);
+                    if (onlyFamily && familyMembers.length <= 1) return;
+
+                    if (searchQ) {
+                        const matchAny = familyMembers.some(m => {
+                            const lin = getPlantLineage(m);
+                            return [m.name, m.species, m.location, `${lin.generation}세대`].join(' ').toLowerCase().includes(searchQ);
+                        });
+                        if (!matchAny) return;
+                    }
+
+                    renderedGroupCount++;
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'tree-family-group';
+                    const familyMaxGen = Math.max(...familyMembers.map(m => getPlantLineage(m).generation));
+
+                    groupDiv.innerHTML = `
+                        <div class="tree-family-header">
+                            <span>🌳 ${escapeHtml(rootPlant.species || rootPlant.name)} 가계 (총 ${familyMembers.length}개체 · 최고 ${familyMaxGen}세대)</span>
+                            <span style="font-size:11px; color:var(--text-sub); font-weight:700;">카드 터치 시 상세조회</span>
+                        </div>
+                        <ul class="tree-ul">
+                            ${buildSubtreeHtml(rootPlant, 0, new Set())}
+                        </ul>
+                    `;
+                    container.appendChild(groupDiv);
+                });
+
+                if (renderedGroupCount === 0) {
+                    container.innerHTML = `
+                        <div class="empty-box">
+                            <div style="font-size:30px; margin-bottom:8px;">🧬</div>
+                            <div style="font-weight:800; color:var(--text-main); margin-bottom:4px;">표시할 번식 계보가 없습니다</div>
+                            <div style="font-size:12px;">식물 등록/수정 화면에서 <strong>[모체 ID (부모 개체)]</strong>를 연결하면 세대별 계보 트리가 자동으로 그려집니다.</div>
+                        </div>
+                    `;
+                }
+            }
+
+            // =========================================================
+            // 월별 관리 통계 대시보드 렌더링
+            // =========================================================
+            function renderMonthlyStatsDashboard() {
+                const titleEl = document.getElementById('stats-month-title');
+                const kpiGrid = document.getElementById('stats-kpi-grid');
+                const chartEl = document.getElementById('stats-6m-chart');
+                const tbody = document.getElementById('stats-plant-tbody');
+                const captionEl = document.getElementById('stats-table-caption');
+                if (!titleEl || !kpiGrid || !chartEl || !tbody) return;
+
+                const ymPrefix = `${statsYear}-${String(statsMonth + 1).padStart(2, '0')}`;
+                const monthEndStr = `${ymPrefix}-${String(new Date(statsYear, statsMonth + 1, 0).getDate()).padStart(2, '0')}`;
+                titleEl.textContent = `${statsYear}년 ${statsMonth + 1}월 관리 통계`;
+
+                let waterCnt = 0;
+                let hydroCnt = 0;
+                let repotTopdressCnt = 0;
+                let fertCnt = 0;
+                let growthOtherCnt = 0;
+                let activeEndOfMonthCount = 0;
+                let newlyAdoptedThisMonth = 0;
+
+                const perPlantMonthStats = [];
+                const validIntervals = [];
+
+                plants.forEach(p => {
+                    const pStats = computePlantStats(p);
+                    if (!p.isArchived) {
+                        validIntervals.push(p.isHydro ? pStats.hydroInterval : pStats.avgWaterInterval);
+                    }
+                    if ((!p.adoptedDate || p.adoptedDate <= monthEndStr) && !p.isArchived) {
+                        activeEndOfMonthCount++;
+                    }
+                    if (p.adoptedDate && p.adoptedDate.startsWith(ymPrefix)) {
+                        newlyAdoptedThisMonth++;
+                    }
+
+                    let pWater = 0;
+                    let pHydro = 0;
+                    let pRepot = 0;
+                    let pFert = 0;
+                    let pOther = 0;
+
+                    (p.logs || []).forEach(l => {
+                        if (!l.date || !l.date.startsWith(ymPrefix)) return;
+                        if (l.type === 'water') { waterCnt++; pWater++; }
+                        else if (l.type === 'water_change') { hydroCnt++; pHydro++; }
+                        else if (l.type === 'repot' || l.type === 'topdress') { repotTopdressCnt++; pRepot++; }
+                        else if (l.type === 'fertilizer') { fertCnt++; pFert++; }
+                        else { growthOtherCnt++; pOther++; }
+                    });
+
+                    perPlantMonthStats.push({
+                        plant: p,
+                        stats: pStats,
+                        pWater,
+                        pHydro,
+                        pRepot,
+                        pFert,
+                        pOther,
+                        totalMonthActions: pWater + pHydro + pRepot + pFert + pOther
+                    });
+                });
+
+                const avgAllInterval = validIntervals.length > 0
+                    ? (validIntervals.reduce((a, b) => a + b, 0) / validIntervals.length).toFixed(1)
+                    : '-';
+
+                const totalMonthCare = waterCnt + hydroCnt + repotTopdressCnt + fertCnt + growthOtherCnt;
+
+                kpiGrid.innerHTML = `
+                    <div class="stats-kpi-box">
+                        <div class="stats-kpi-lbl">💧 물주기 · 물교체</div>
+                        <div class="stats-kpi-val" style="color:var(--blue);">${waterCnt}회 · ${hydroCnt}회</div>
+                        <div class="stats-kpi-sub">총 관리 ${totalMonthCare}건</div>
+                    </div>
+                    <div class="stats-kpi-box">
+                        <div class="stats-kpi-lbl">🪴 분갈이 · 🧪 영양제</div>
+                        <div class="stats-kpi-val" style="color:var(--orange);">${repotTopdressCnt}회 · ${fertCnt}회</div>
+                        <div class="stats-kpi-sub">성장·기타 ${growthOtherCnt}건</div>
+                    </div>
+                    <div class="stats-kpi-box">
+                        <div class="stats-kpi-lbl">🌱 활성 개체 수</div>
+                        <div class="stats-kpi-val" style="color:var(--primary);">${activeEndOfMonthCount}종</div>
+                        <div class="stats-kpi-sub">${newlyAdoptedThisMonth > 0 ? `신규 입양 +${newlyAdoptedThisMonth}종` : '신규 입양 0종'}</div>
+                    </div>
+                    <div class="stats-kpi-box">
+                        <div class="stats-kpi-lbl">⏱ 평균 급수·교체 주기</div>
+                        <div class="stats-kpi-val">${avgAllInterval}일</div>
+                        <div class="stats-kpi-sub">최근 4회 실측 평균</div>
+                    </div>
+                `;
+
+                const months6 = [];
+                for (let offset = 5; offset >= 0; offset--) {
+                    const d = new Date(statsYear, statsMonth - offset, 1);
+                    const y = d.getFullYear();
+                    const m = d.getMonth();
+                    const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+                    let w = 0, h = 0, r = 0, f = 0, o = 0;
+                    plants.forEach(p => {
+                        (p.logs || []).forEach(l => {
+                            if (!l.date || !l.date.startsWith(prefix)) return;
+                            if (l.type === 'water') w++;
+                            else if (l.type === 'water_change') h++;
+                            else if (l.type === 'repot' || l.type === 'topdress') r++;
+                            else if (l.type === 'fertilizer') f++;
+                            else o++;
+                        });
+                    });
+                    months6.push({ y, m, label: `${m + 1}월`, w, h, r, f, o, total: w + h + r + f + o });
+                }
+
+                const maxMonthTotal = Math.max(1, ...months6.map(item => item.total));
+                chartEl.innerHTML = '';
+                months6.forEach(item => {
+                    const isSelected = item.y === statsYear && item.m === statsMonth;
+                    const maxBarPx = 105;
+                    const scale = maxBarPx / maxMonthTotal;
+
+                    const col = document.createElement('div');
+                    col.className = 'bar-col-item' + (isSelected ? ' active-month' : '');
+                    col.title = `${item.y}년 ${item.label}: 총 ${item.total}건 (물 ${item.w}, 물교체 ${item.h}, 분갈이/복토 ${item.r}, 영양제 ${item.f}, 기타 ${item.o})`;
+                    col.innerHTML = `
+                        <div class="bar-total-num">${item.total}</div>
+                        <div class="bar-stack" style="height:${Math.max(item.total > 0 ? 6 : 2, Math.round(item.total * scale))}px;">
+                            <div class="bar-seg-water" style="height:${Math.round(item.w * scale)}px;"></div>
+                            <div class="bar-seg-hydro" style="height:${Math.round(item.h * scale)}px;"></div>
+                            <div class="bar-seg-repot" style="height:${Math.round(item.r * scale)}px;"></div>
+                            <div class="bar-seg-fert" style="height:${Math.round(item.f * scale)}px;"></div>
+                            <div class="bar-seg-other" style="height:${Math.round(item.o * scale)}px;"></div>
+                        </div>
+                        <div class="bar-month-lbl">${item.label}</div>
+                    `;
+                    col.addEventListener('click', () => {
+                        statsYear = item.y;
+                        statsMonth = item.m;
+                        renderMonthlyStatsDashboard();
+                    });
+                    chartEl.appendChild(col);
+                });
+
+                perPlantMonthStats.sort((a, b) => b.totalMonthActions - a.totalMonthActions || a.plant.name.localeCompare(b.plant.name, 'ko'));
+                if (captionEl) captionEl.textContent = `총 ${perPlantMonthStats.length}개체`;
+
+                tbody.innerHTML = '';
+                perPlantMonthStats.forEach(item => {
+                    const p = item.plant;
+                    const s = item.stats;
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'pointer';
+                    const mainCountText = p.isHydro
+                        ? `💦 물교체 ${item.pHydro}회`
+                        : `💧 물주기 ${item.pWater}회`;
+                    const extraText = (item.pRepot > 0 || item.pFert > 0)
+                        ? `분갈이/복토 ${item.pRepot} · 비료 ${item.pFert}`
+                        : '-';
+                    const cycleText = p.isHydro ? `${s.hydroInterval}일` : `${s.avgWaterInterval}일`;
+
+                    tr.innerHTML = `
+                        <td><strong>${escapeHtml(p.name)}</strong>${p.isArchived ? ' <small style="color:var(--text-muted);">(보관)</small>' : ''}</td>
+                        <td>${p.isHydro ? '<span class="meta-pill hydro-tag">수경</span>' : '<span class="meta-pill adopt">토경</span>'}</td>
+                        <td><strong>${mainCountText}</strong></td>
+                        <td>${extraText}</td>
+                        <td>${cycleText}</td>
+                        <td>🍃 ${s.currentLeaves}장</td>
+                    `;
+                    tr.addEventListener('click', () => openDetailModal(p.id));
+                    tbody.appendChild(tr);
                 });
             }
 
@@ -4570,6 +5703,8 @@
                     syncLocationUIs();
                     renderPlantList();
                     if (activeTab === 'calendar') renderCalendar();
+                    if (activeTab === 'lineage') renderLineageTreeView();
+                    if (activeTab === 'stats') renderMonthlyStatsDashboard();
                     closeModal('modal-detail');
                     showToast(p.isArchived ? `📦 '${p.name}'이 보관함으로 이동되었습니다. (알람 꺼짐)` : `📥 '${p.name}'이 활성 목록으로 복원되었습니다.`);
                 });
@@ -4635,6 +5770,12 @@
                 const num = Number(String(rawVal).replace(/[^\d.\-]/g, ''));
                 if (!isNaN(num) && num >= 0) return Math.round(num);
                 return fallback;
+            }
+
+            function parseLeavesCell(rawVal, fallback = null) {
+                if (rawVal === null || rawVal === undefined || rawVal === '') return fallback;
+                const num = Number(String(rawVal).replace(/[^\d.\-]/g, ''));
+                return isNaN(num) ? fallback : Math.round(num);
             }
 
             function isTruthyCheck(rawVal) {
@@ -4774,7 +5915,7 @@
                             const location = colLocation !== -1 ? String(r[colLocation] || '').trim() : '';
                             const soilMix = colSoil !== -1 ? String(r[colSoil] || '').trim() : '';
                             const adoptedDate = colAdopted !== -1 ? parseExcelDateCell(r[colAdopted]) : '';
-                            const leavesVal = colLeaves !== -1 ? parsePositiveNumber(r[colLeaves], 5) : 5;
+                            const leavesVal = colLeaves !== -1 ? parseLeavesCell(r[colLeaves], 5) : 5;
                             const intervalVal = colInterval !== -1 ? parsePositiveNumber(r[colInterval], 7) : 7;
                             const hydroStr = colHydro !== -1 ? String(r[colHydro] || '').trim() : '';
                             const isHydro = hydroStr.includes('수경') || isTruthyCheck(hydroStr);
@@ -4784,7 +5925,8 @@
                                 name: rawName,
                                 species,
                                 isHydro,
-                                baseLeaves: leavesVal !== null ? leavesVal : 5,
+                                baseLeaves: Math.max(0, leavesVal !== null ? leavesVal : 5),
+                                leafAdjust: Math.min(0, leavesVal !== null ? leavesVal : 5),
                                 defaultInterval: intervalVal || 7,
                                 hydroInterval: intervalVal || 7,
                                 adoptedDate,
@@ -4883,7 +6025,7 @@
                     const soilMix = colSoil !== -1 ? String(r[colSoil] || '').trim() : '';
                     const specialNote = colSpecialNote !== -1 ? String(r[colSpecialNote] || '').trim() : '';
                     const adoptedDate = colAdopted !== -1 ? parseExcelDateCell(r[colAdopted]) : '';
-                    const leavesVal = colLeaves !== -1 ? parsePositiveNumber(r[colLeaves], 5) : 5;
+                    const leavesVal = colLeaves !== -1 ? parseLeavesCell(r[colLeaves], 5) : 5;
                     const intervalVal = colInterval !== -1 ? parsePositiveNumber(r[colInterval], 7) : 7;
                     const lastWaterVal = colLastWater !== -1 ? parseExcelDateCell(r[colLastWater]) : '';
                     const repotDateVal = colRepotDate !== -1 ? parseExcelDateCell(r[colRepotDate]) : '';
@@ -4920,7 +6062,8 @@
                         name: rawName,
                         species,
                         isHydro,
-                        baseLeaves: leavesVal !== null ? leavesVal : 5,
+                        baseLeaves: Math.max(0, leavesVal !== null ? leavesVal : 5),
+                                leafAdjust: Math.min(0, leavesVal !== null ? leavesVal : 5),
                         defaultInterval: intervalVal || 7,
                         hydroInterval: intervalVal || 7,
                         adoptedDate,
@@ -5208,7 +6351,7 @@
                         lin.parentLabel || '-',
                         p.location || '미지정',
                         p.adoptedDate || '',
-                        Number(p.baseLeaves || 0),
+                        Number(p.baseLeaves || 0) + Number(p.leafAdjust || 0),
                         { f: `IF(A${r}="","",MAX(0,G${r}+COUNTIFS(식물일지!$D$2:$D$3000,A${r},식물일지!$F$2:$F$3000,"신엽 펴짐 (+1잎)")-COUNTIFS(식물일지!$D$2:$D$3000,A${r},식물일지!$F$2:$F$3000,"하엽 짐 (-1잎)")))`, v: s.currentLeaves },
                         defaultCyc,
                         { f: `IF(A${r}="","",IF(C${r}="수경재배",IFERROR(ROUND(AVERAGEIF(식물일지!$D$2:$D$3000,A${r},식물일지!$J$2:$J$3000),0),IF(I${r}="",7,I${r})),IFERROR(ROUND(AVERAGEIF(식물일지!$D$2:$D$3000,A${r},식물일지!$I$2:$I$3000),0),IF(I${r}="",7,I${r}))))`, v: p.isHydro ? s.hydroInterval : s.avgWaterInterval },
@@ -5283,6 +6426,7 @@
                 XLSX.utils.book_append_sheet(wb, wsDash, '요약 대시보드');
 
                 XLSX.writeFile(wb, `반려식물_통합관리_${todayStr}.xlsx`);
+                markBackupCompleted('(엑셀)');
                 showToast('📊 통합 엑셀 양식(.xlsx) 파일이 저장되었습니다!');
             }
 
@@ -5365,10 +6509,7 @@
 
             function exportBackupJSON() {
                 const now = new Date();
-                const timeStr = `${getTodayStr()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-                lastBackupAt = timeStr;
-                dirtySinceBackup = false;
-                saveState(false);
+                markBackupCompleted('(JSON)');
 
                 const exportObj = {
                     app: 'CompanionPlantManager',
@@ -5412,9 +6553,7 @@
                             if (p.location && !customLocations.includes(p.location)) customLocations.push(p.location);
                         });
 
-                        lastBackupAt = `${getTodayStr()} (복원됨)`;
-                        dirtySinceBackup = false;
-                        saveState(false);
+                        markBackupCompleted('(복원됨)');
                         syncLocationUIs();
                         renderPlantList();
                         if (activeTab === 'calendar') renderCalendar();
@@ -5531,8 +6670,51 @@
                         document.querySelectorAll('.view-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
                         document.getElementById('view-list').classList.toggle('hidden', activeTab !== 'list');
                         document.getElementById('view-calendar').classList.toggle('hidden', activeTab !== 'calendar');
+                        document.getElementById('view-lineage').classList.toggle('hidden', activeTab !== 'lineage');
+                        document.getElementById('view-stats').classList.toggle('hidden', activeTab !== 'stats');
+                        updateBatchFloatingUI();
                         if (activeTab === 'calendar') renderCalendar();
+                        if (activeTab === 'lineage') renderLineageTreeView();
+                        if (activeTab === 'stats') renderMonthlyStatsDashboard();
                     });
+                });
+
+                // 다중 선택 일괄 물주기 / 물교체 이벤트
+                document.getElementById('btn-toggle-batch-mode').addEventListener('click', () => {
+                    if (batchSelectMode || selectedBatchIds.size > 0) {
+                        batchSelectMode = false;
+                        selectedBatchIds.clear();
+                    } else {
+                        batchSelectMode = true;
+                    }
+                    renderPlantList();
+                });
+
+                document.getElementById('btn-select-all-due').addEventListener('click', selectAllDuePlantsForBatch);
+
+                document.getElementById('btn-batch-clear').addEventListener('click', () => {
+                    selectedBatchIds.clear();
+                    batchSelectMode = false;
+                    renderPlantList();
+                });
+
+                document.getElementById('btn-batch-complete-today').addEventListener('click', executeBatchWaterComplete);
+
+                // 번식 계보 트리 뷰 이벤트
+                document.getElementById('lineage-search-input').addEventListener('input', renderLineageTreeView);
+                document.getElementById('chk-lineage-only-family').addEventListener('change', renderLineageTreeView);
+
+                // 월별 관리 통계 대시보드 이벤트
+                document.getElementById('btn-stats-prev-month').addEventListener('click', () => {
+                    statsMonth--;
+                    if (statsMonth < 0) { statsMonth = 11; statsYear--; }
+                    renderMonthlyStatsDashboard();
+                });
+
+                document.getElementById('btn-stats-next-month').addEventListener('click', () => {
+                    statsMonth++;
+                    if (statsMonth > 11) { statsMonth = 0; statsYear++; }
+                    renderMonthlyStatsDashboard();
                 });
 
                 document.querySelectorAll('[data-stat-click]').forEach(card => {
@@ -5593,6 +6775,20 @@
                 });
 
                 document.body.addEventListener('click', e => {
+                    const batchChk = e.target.closest('[data-batch-chk]');
+                    if (batchChk) {
+                        const pid = batchChk.dataset.batchChk;
+                        if (batchChk.checked) {
+                            selectedBatchIds.add(pid);
+                        } else {
+                            selectedBatchIds.delete(pid);
+                        }
+                        const card = batchChk.closest('.plant-card');
+                        if (card) card.classList.toggle('selected-batch', batchChk.checked);
+                        updateBatchFloatingUI();
+                        return;
+                    }
+
                     const quickWaterBtn = e.target.closest('[data-quick-water]');
                     if (quickWaterBtn) {
                         const pid = quickWaterBtn.dataset.quickWater;
@@ -5778,6 +6974,8 @@
                         const stats = computePlantStats(p);
                         const deltaLeaves = targetLeaves - stats.currentLeaves;
                         p.baseLeaves = Math.max(0, Number(p.baseLeaves || 0) + deltaLeaves);
+                        // 기록 합산으로 도달할 수 없는 값(예: 신엽 기록보다 적게 수정)은 보정값으로 맞춤
+                        p.leafAdjust = targetLeaves - computeLeafSequence(p);
                         p.parentId = parentIdVal;
                         p.parentNameBackup = parentNameBackupVal;
                         p.name = name;
@@ -5868,6 +7066,8 @@
                     syncLocationUIs();
                     renderPlantList();
                     if (activeTab === 'calendar') renderCalendar();
+                    if (activeTab === 'lineage') renderLineageTreeView();
+                    if (activeTab === 'stats') renderMonthlyStatsDashboard();
                     closeModal('modal-plant');
                 });
 
@@ -5912,6 +7112,8 @@
                     syncLocationUIs();
                     renderPlantList();
                     if (activeTab === 'calendar') renderCalendar();
+                    if (activeTab === 'lineage') renderLineageTreeView();
+                    if (activeTab === 'stats') renderMonthlyStatsDashboard();
                     closeModal('modal-log');
 
                     const meta = LOG_TYPE_META[selectedLogType] || { icon: '🌿', label: '상태' };
